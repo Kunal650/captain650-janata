@@ -1,0 +1,156 @@
+"""Command line interface: python3 -m janata650 <command>"""
+import argparse
+import json
+import os
+import sys
+
+from . import DEFAULT_SEED, __version__
+from .dashboard import DEMO_OFFER, write_dashboard
+from .earning import catalogue, quote, record_order, revenue_summary
+from .ledger import DEFAULT_LEDGER, append_entry, read_ledger, verify_chain
+from .personas import generate_roster, roster_hash, roster_summary
+from .simulate import run_simulation
+
+
+def _print(obj):
+    print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def _load_offer(args):
+    if args.offer:
+        with open(args.offer, encoding="utf-8") as fh:
+            return json.load(fh)
+    return {
+        "product_name": args.name,
+        "category": args.category,
+        "price_inr": args.price,
+        "channel": args.channel,
+        "claims": [c.strip() for c in args.claims.split(",") if c.strip()],
+        "target_segment": args.target,
+    }
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="janata650",
+        description="Captain650 Janata: 10,000 synthetic Indian customer "
+                    "personas market-test your offer. Deterministic, "
+                    "open source, fully transparent.")
+    parser.add_argument("--version", action="version",
+                        version=f"janata650 {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("demo", help="run the built-in example market test")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+
+    p = sub.add_parser("roster", help="summarise the 10,000 personas")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+
+    p = sub.add_parser("test", help="market-test an offer")
+    p.add_argument("--offer", help="path to offer JSON file")
+    p.add_argument("--name", default="Unnamed product")
+    p.add_argument("--category", default="food_beverage")
+    p.add_argument("--price", type=float, default=299)
+    p.add_argument("--channel", default="online_marketplace")
+    p.add_argument("--claims", default="",
+                   help="comma-separated, e.g. cod,free_delivery,discount")
+    p.add_argument("--target", default=None,
+                   help="target archetype/segment/city tier (optional)")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+    p.add_argument("--no-record", action="store_true",
+                   help="do not append this run to the public ledger")
+
+    p = sub.add_parser("verify",
+                       help="verify ledger chain + recompute roster")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+
+    p = sub.add_parser("dashboard", help="generate docs/index.html")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--out", default=os.path.join("docs", "index.html"))
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+
+    p = sub.add_parser("quote", help="deterministic price quote")
+    p.add_argument("--pack", required=True,
+                   choices=sorted(catalogue()))
+    p.add_argument("--currency", default="INR", choices=["INR", "USD"])
+    p.add_argument("--quantity", type=int, default=1)
+
+    p = sub.add_parser("packs", help="show the pricing catalogue")
+
+    p = sub.add_parser("revenue", help="public revenue summary (from zero)")
+    p.add_argument("--orders",
+                   default=os.path.join("data", "orders.jsonl"))
+
+    p = sub.add_parser("order",
+                       help="record an order (customer stored as hash)")
+    p.add_argument("--customer", required=True)
+    p.add_argument("--pack", required=True, choices=sorted(catalogue()))
+    p.add_argument("--currency", default="INR", choices=["INR", "USD"])
+    p.add_argument("--quantity", type=int, default=1)
+    p.add_argument("--paid", action="store_true")
+    p.add_argument("--orders",
+                   default=os.path.join("data", "orders.jsonl"))
+
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "demo":
+            _print(run_simulation(generate_roster(args.seed), DEMO_OFFER))
+        elif args.command == "roster":
+            _print(roster_summary(generate_roster(args.seed)))
+        elif args.command == "test":
+            roster = generate_roster(args.seed)
+            result = run_simulation(roster, _load_offer(args))
+            if not args.no_record:
+                entry = append_entry(args.ledger, "simulation", {
+                    "seed": args.seed,
+                    "roster_hash": roster_hash(roster),
+                    "offer_hash": result["offer_hash"],
+                    "result_hash": result["result_hash"],
+                    "buy_pct": result["demand"]["buy_pct"],
+                    "verdict": result["captain650_verdict"]["code"],
+                })
+                result["ledger_entry"] = {"seq": entry["seq"],
+                                          "hash": entry["hash"]}
+            _print(result)
+        elif args.command == "verify":
+            entries = read_ledger(args.ledger)
+            chain = verify_chain(entries)
+            roster = generate_roster(args.seed)
+            rh = roster_hash(roster)
+            recorded = [e["payload"].get("roster_hash") for e in entries
+                        if e["kind"] in ("roster", "simulation")]
+            report = {
+                "ledger": chain,
+                "seed": args.seed,
+                "personas_recomputed": len(roster),
+                "roster_hash_recomputed": rh,
+                "roster_hash_matches_ledger": all(
+                    h == rh for h in recorded) if recorded else None,
+            }
+            report["ok"] = bool(chain["ok"] and
+                                report["roster_hash_matches_ledger"]
+                                is not False)
+            _print(report)
+            return 0 if report["ok"] else 1
+        elif args.command == "dashboard":
+            path = write_dashboard(args.out, args.seed, args.ledger)
+            print(f"Dashboard written to {path}")
+        elif args.command == "quote":
+            _print(quote(args.pack, args.currency, args.quantity))
+        elif args.command == "packs":
+            _print(catalogue())
+        elif args.command == "revenue":
+            _print(revenue_summary(args.orders))
+        elif args.command == "order":
+            _print(record_order(args.orders, args.customer, args.pack,
+                                args.currency, args.quantity, args.paid))
+    except (ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

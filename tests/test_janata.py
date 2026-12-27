@@ -1,0 +1,172 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from janata650.dashboard import build_dashboard
+from janata650.earning import (catalogue, quote, record_order,
+                               revenue_summary)
+from janata650.ledger import (append_entry, make_entry, read_ledger,
+                              verify_chain, GENESIS_PREV)
+from janata650.personas import generate_roster, roster_hash
+from janata650.simulate import (run_simulation, score_persona,
+                                validate_offer)
+
+OFFER = {"product_name": "Test Snack", "category": "food_beverage",
+         "price_inr": 299, "channel": "quick_commerce",
+         "claims": ["discount", "free_delivery"], "target_segment": None}
+
+
+class RosterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+
+    def test_exactly_10000(self):
+        self.assertEqual(len(self.roster), 10000)
+
+    def test_100_mohallas_100_each(self):
+        from collections import Counter
+        counts = Counter(p["mohalla_id"] for p in self.roster)
+        self.assertEqual(len(counts), 100)
+        self.assertTrue(all(v == 100 for v in counts.values()))
+
+    def test_deterministic(self):
+        self.assertEqual(roster_hash(generate_roster(650)),
+                         roster_hash(self.roster))
+
+    def test_different_seed_differs(self):
+        self.assertNotEqual(roster_hash(generate_roster(651)),
+                            roster_hash(self.roster))
+
+    def test_no_sensitive_attributes(self):
+        banned = {"caste", "religion", "politics", "health", "gender"}
+        for p in self.roster[:200]:
+            self.assertFalse(banned & set(p.keys()))
+
+    def test_hierarchy(self):
+        depts = {p["department"] for p in self.roster}
+        captains = {p["captain"] for p in self.roster}
+        self.assertEqual(len(depts), 10)
+        self.assertEqual(len(captains), 100)
+
+
+class SimulationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.result = run_simulation(cls.roster, OFFER)
+
+    def test_votes_sum_to_10000(self):
+        d = self.result["demand"]
+        self.assertEqual(d["buy"] + d["maybe"] + d["no"], 10000)
+        self.assertAlmostEqual(
+            d["buy_pct"] + d["maybe_pct"] + d["no_pct"], 100.0, places=1)
+
+    def test_deterministic_result_hash(self):
+        again = run_simulation(self.roster, OFFER)
+        self.assertEqual(again["result_hash"], self.result["result_hash"])
+
+    def test_score_bounds(self):
+        offer = validate_offer(OFFER)
+        for p in self.roster[::37]:
+            score, _ = score_persona(p, offer)
+            self.assertGreaterEqual(score, 0)
+            self.assertLessEqual(score, 100)
+
+    def test_price_curve_monotonic_non_increasing(self):
+        curve = self.result["willingness_to_pay_curve"]
+        pcts = [c["buy_pct"] for c in curve]
+        self.assertEqual(pcts, sorted(pcts, reverse=True))
+
+    def test_higher_price_never_helps(self):
+        expensive = dict(OFFER, price_inr=2999)
+        r = run_simulation(self.roster, expensive)
+        self.assertLess(r["demand"]["buy_pct"],
+                        self.result["demand"]["buy_pct"])
+
+    def test_verdict_thresholds_stated(self):
+        v = self.result["captain650_verdict"]
+        self.assertIn(v["code"], ("launch", "test_price", "rework"))
+        self.assertEqual(v["thresholds"]["launch_buy_pct_gte"], 35.0)
+
+    def test_invalid_offer_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_offer({"product_name": "x", "category": "nope",
+                            "price_inr": 10})
+        with self.assertRaises(ValueError):
+            validate_offer({"product_name": "x",
+                            "category": "fashion", "price_inr": -5})
+
+
+class LedgerTests(unittest.TestCase):
+    def test_chain_and_tamper_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "ledger.jsonl")
+            append_entry(path, "genesis", {"project": "test"})
+            append_entry(path, "revenue_opening", {"revenue_inr": 0})
+            entries = read_ledger(path)
+            self.assertTrue(verify_chain(entries)["ok"])
+            entries[1]["payload"]["revenue_inr"] = 999999
+            self.assertFalse(verify_chain(entries)["ok"])
+
+    def test_genesis_link(self):
+        e = make_entry(0, "genesis", {}, GENESIS_PREV)
+        self.assertEqual(e["prev_hash"], "0" * 64)
+        self.assertTrue(verify_chain([e])["ok"])
+
+
+class EarningTests(unittest.TestCase):
+    def test_catalogue_prices(self):
+        packs = catalogue()
+        self.assertEqual(packs["demo_scan"]["price_inr"], 0)
+        self.assertEqual(packs["janata_test"]["price_inr"], 2999)
+        self.assertEqual(packs["launch_pack"]["price_usd"], 249)
+        self.assertEqual(packs["scale_retainer"]["recurring"], "monthly")
+
+    def test_quote_deterministic(self):
+        self.assertEqual(quote("janata_test", "INR"),
+                         quote("janata_test", "INR"))
+        self.assertEqual(quote("launch_pack", "USD", 2)["total"], 498)
+
+    def test_quote_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            quote("nope")
+        with self.assertRaises(ValueError):
+            quote("janata_test", "EUR")
+
+    def test_order_privacy_and_revenue_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "orders.jsonl")
+            self.assertEqual(revenue_summary(path)["revenue_inr"], 0)
+            record_order(path, "Priya Sharma Secret", "janata_test",
+                         "INR", paid=True)
+            raw = open(path, encoding="utf-8").read()
+            self.assertNotIn("Priya", raw)
+            self.assertNotIn("Sharma", raw)
+            summary = revenue_summary(path)
+            self.assertEqual(summary["revenue_inr"], 2999)
+            self.assertEqual(summary["paid_orders"], 1)
+
+    def test_unpaid_order_not_revenue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "orders.jsonl")
+            record_order(path, "Someone", "launch_pack", "INR",
+                         paid=False)
+            self.assertEqual(revenue_summary(path)["revenue_inr"], 0)
+
+
+class DashboardTests(unittest.TestCase):
+    def test_dashboard_self_contained(self):
+        html_doc = build_dashboard(650, ledger_path="/nonexistent/x.jsonl")
+        self.assertIn("10,000", html_doc)
+        self.assertNotIn("http://", html_doc)
+        self.assertNotIn("https://", html_doc)
+        self.assertIn("₹0", html_doc)
+
+
+if __name__ == "__main__":
+    unittest.main()
