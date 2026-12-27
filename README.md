@@ -62,6 +62,10 @@ python3 -m janata650 test --name "My Product" --category fashion \
 python3 -m janata650 compare --offer-a examples/offer_millet_snack.json \
     --offer-b examples/offer_millet_snack_249.json --no-record
                                           # A/B compare (Launch Pack engine)
+python3 -m janata650 explore --offer examples/offer_sample_makhana.json \
+    --no-record                           # what-if variant explorer:
+                                          # price/channel/claim/target
+                                          # variants, ranked two ways
 python3 -m janata650 intake --file examples/intake_example.json --no-record
                                           # intake -> delivery report
                                           # (fictional example, labelled)
@@ -198,6 +202,24 @@ describe the generated roster, not real consumers. The stable
 hash-excluded derived slices), exit codes, versioning promise —
 is [docs/API.md](docs/API.md).
 
+**What-if variant explorer (v1.6.0):** `explore` generates every
+sensible single-lever variant of a base offer — price ladder
+(-30/-15/+15/+30%), channel alternatives, adding one supported
+trust claim, target-segment variants — scores all of them on the
+same 10,000 personas, and ranks them twice: by buy % (demand) and
+by revenue proxy (buy personas × price), because the two rankings
+routinely disagree and that disagreement is the decision. On the
+fictional sample product (36 variants), the best single lever is a
+trust claim (+4.45 points to 31.15% buy, still test-price), while
+the revenue proxy prefers +30% price — and no single lever reaches
+the launch threshold, which the sample report's trial-pack + COD
+*combination* does. One lever at a time on purpose; combinations
+go through `compare`. Every explore output carries the claim
+warning in plain words: a claim must be true for the real product,
+and adding one you cannot honour is fraud, not marketing. Explore
+never generates an "add every claim" variant. Deterministic
+`explore_hash`; recorded runs append an `explore` ledger entry.
+
 **Public revenue so far: ₹0 / $0.** That is the truth, and it will be
 updated in the open as real orders arrive.
 
@@ -216,9 +238,10 @@ updated in the open as real orders arrive.
 ## Project layout
 
 ```
-janata650/   personas.py  simulate.py  compare.py  ledger.py
-             earning.py   dashboard.py report.py   intake.py
-             benchmark.py export.py    cli.py      __main__.py
+janata650/   personas.py  simulate.py  compare.py  explore.py
+             ledger.py    earning.py   dashboard.py report.py
+             intake.py    benchmark.py export.py    cli.py
+             __main__.py
 data/        ledger.jsonl (public, hash-chained)
 examples/    example offers + A/B compare example, expected outputs
 docs/        EARNING.md  LAUNCH.md  AUDIT.md  OUTREACH.md

@@ -3,8 +3,10 @@ import html
 import os
 
 from .earning import catalogue, revenue_summary
+from .explore import explore_offer
 from .ledger import DEFAULT_LEDGER, read_ledger, verify_chain
 from .personas import generate_roster, roster_summary
+from .report import SAMPLE_OFFER
 from .simulate import run_simulation
 
 DEMO_OFFER = {
@@ -54,6 +56,18 @@ def build_dashboard(seed: int = 650,
         f"<tr><td>{html.escape(o['objection'])}</td>"
         f"<td>{o['personas']:,}</td></tr>"
         for o in sim["top_objections"])
+    explore = explore_offer(roster, SAMPLE_OFFER)
+    explore_by_id = {v["variant_id"]: v
+                     for v in explore["variants"]}
+    explore_rows = "".join(
+        f"<tr><td>{html.escape(explore_by_id[vid]['label'])}</td>"
+        f"<td>{explore_by_id[vid]['demand']['buy_pct']}%</td>"
+        f"<td>{explore_by_id[vid]['buy_delta_pp_vs_base']:+.2f} pp</td>"
+        f"<td>₹{explore_by_id[vid]['revenue_proxy_inr']:,.0f}</td></tr>"
+        for vid in explore["ranking_by_buy"][:5])
+    explore_base = explore["variants"][0]
+    explore_best = explore["best_variant"]
+    explore_proxy = explore["best_by_revenue_proxy"]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -165,6 +179,43 @@ paid. Full step-by-step: <a href="RUNBOOK.md">docs/RUNBOOK.md</a>
 (validation, quote, payment confirmation, QA checklist, delivery,
 refund/redo draft, calibration follow-up, escalation to
 Captain650).</p>
+</div>
+
+<div class="card"><h2>What-if variant explorer (v1.6.0)</h2>
+<p>"What should I change?" is the Launch Pack question, so the
+<code>explore</code> command answers it mechanically: from one base
+offer it generates every sensible single-lever variant — price
+ladder (-30/-15/+15/+30%), channel alternatives, adding one
+supported trust claim, target-segment variants — scores all of them
+on the same 10,000 personas, and ranks them twice: by buy %
+(demand) and by revenue proxy (buy personas x price), because the
+two rankings routinely disagree.</p>
+<p><code>python3 -m janata650 explore --offer
+examples/offer_sample_makhana.json</code></p>
+<p>On the <strong>fictional sample product</strong>
+({html.escape(SAMPLE_OFFER['product_name'])},
+₹{SAMPLE_OFFER['price_inr']:,.0f}, base
+{explore_base['demand']['buy_pct']}% buy, verdict
+{html.escape(explore_base['verdict'])}), {explore['variant_count']}
+variants tested. Top 5 by buy %:</p>
+<table><tr><th>Variant</th><th>Buy %</th><th>vs base</th>
+<th>Revenue proxy</th></tr>{explore_rows}</table>
+<p>Best single lever: <strong>{html.escape(explore_best['label'])}
+</strong> — {explore_best['buy_pct']}% buy
+({explore_best['buy_delta_pp_vs_base']:+.2f} pp), verdict
+{html.escape(explore_best['verdict'])}. Best by revenue proxy:
+<strong>{html.escape(explore_proxy['label'])}</strong> —
+₹{explore_proxy['revenue_proxy_inr']:,.0f} proxy at
+{explore_proxy['buy_pct']}% buy. Demand and revenue proxy pick
+different winners; which matters depends on your margins — that
+judgement is the paid Launch Pack. Explore hash:
+<code>{explore['explore_hash']}</code></p>
+<p><strong>{html.escape(explore['claim_warning'])}</strong></p>
+<p>One lever at a time, on purpose: interactions are not explored
+here (the sample report's trial-pack + COD <em>combination</em>
+reaches the launch threshold; no single lever does). Test a
+combination with <code>compare</code>. Revenue proxy is a relative
+variant index, not a sales forecast.</p>
 </div>
 
 <div class="card"><h2>Benchmarks, exports &amp; API (v1.5.0)</h2>

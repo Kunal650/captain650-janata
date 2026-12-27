@@ -9,6 +9,7 @@ from .benchmark import run_benchmark
 from .compare import compare_offers
 from .dashboard import DEMO_OFFER, write_dashboard
 from .earning import catalogue, quote, record_order, revenue_summary
+from .explore import explore_offer
 from .export import build_export, export_csv
 from .intake import build_intake_report, render_intake_markdown
 from .ledger import DEFAULT_LEDGER, append_entry, read_ledger, verify_chain
@@ -74,6 +75,18 @@ def main(argv=None) -> int:
                    help="path to offer A JSON file")
     p.add_argument("--offer-b", required=True,
                    help="path to offer B JSON file")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+    p.add_argument("--no-record", action="store_true",
+                   help="do not append this run to the public ledger")
+
+    p = sub.add_parser(
+        "explore",
+        help="what-if variant explorer: price ladder, channel, "
+             "claim and target variants of one offer, ranked by "
+             "buy %% and revenue proxy (the Launch Pack engine)")
+    p.add_argument("--offer", required=True,
+                   help="path to base offer JSON file")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument("--ledger", default=DEFAULT_LEDGER)
     p.add_argument("--no-record", action="store_true",
@@ -197,6 +210,27 @@ def main(argv=None) -> int:
                     "compare_hash": result["compare_hash"],
                     "winner": result["winner"],
                     "margin_buy_pp": result["margin_buy_pp"],
+                })
+                result["ledger_entry"] = {"seq": entry["seq"],
+                                          "hash": entry["hash"]}
+            _print(result)
+        elif args.command == "explore":
+            with open(args.offer, encoding="utf-8") as fh:
+                base_offer = json.load(fh)
+            roster = generate_roster(args.seed)
+            result = explore_offer(roster, base_offer)
+            if not args.no_record:
+                entry = append_entry(args.ledger, "explore", {
+                    "seed": args.seed,
+                    "roster_hash": roster_hash(roster),
+                    "base_offer_hash": result["base_offer_hash"],
+                    "explore_hash": result["explore_hash"],
+                    "variant_count": result["variant_count"],
+                    "base_buy_pct": result["variants"][0]
+                    ["demand"]["buy_pct"],
+                    "best_variant_id":
+                        result["best_variant"]["variant_id"],
+                    "best_buy_pct": result["best_variant"]["buy_pct"],
                 })
                 result["ledger_entry"] = {"seq": entry["seq"],
                                           "hash": entry["hash"]}

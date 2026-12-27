@@ -111,6 +111,43 @@ refund/redo draft, calibration follow-up, escalation to
 Captain650).</p>
 </div>
 
+<div class="card"><h2>What-if variant explorer (v1.6.0)</h2>
+<p>"What should I change?" is the Launch Pack question, so the
+<code>explore</code> command answers it mechanically: from one base
+offer it generates every sensible single-lever variant — price
+ladder (-30/-15/+15/+30%), channel alternatives, adding one
+supported trust claim, target-segment variants — scores all of them
+on the same 10,000 personas, and ranks them twice: by buy %
+(demand) and by revenue proxy (buy personas x price), because the
+two rankings routinely disagree.</p>
+<p><code>python3 -m janata650 explore --offer
+examples/offer_sample_makhana.json</code></p>
+<p>On the <strong>fictional sample product</strong>
+(Fictional: Peri-Peri Roasted Makhana (pack of 4),
+₹249, base
+26.7% buy, verdict
+test_price), 36
+variants tested. Top 5 by buy %:</p>
+<table><tr><th>Variant</th><th>Buy %</th><th>vs base</th>
+<th>Revenue proxy</th></tr><tr><td>Add claim: emi (only if true)</td><td>31.15%</td><td>+4.45 pp</td><td>₹775,635</td></tr><tr><td>Add claim: warranty (only if true)</td><td>31.04%</td><td>+4.34 pp</td><td>₹772,896</td></tr><tr><td>Add claim: quality_certified (only if true)</td><td>31.04%</td><td>+4.34 pp</td><td>₹772,896</td></tr><tr><td>Add claim: cod (only if true)</td><td>31.02%</td><td>+4.32 pp</td><td>₹772,398</td></tr><tr><td>Add claim: local_language_support (only if true)</td><td>30.98%</td><td>+4.28 pp</td><td>₹771,402</td></tr></table>
+<p>Best single lever: <strong>Add claim: emi (only if true)
+</strong> — 31.15% buy
+(+4.45 pp), verdict
+test_price. Best by revenue proxy:
+<strong>Price +30% (₹324)</strong> —
+₹779,146 proxy at
+24.07% buy. Demand and revenue proxy pick
+different winners; which matters depends on your margins — that
+judgement is the paid Launch Pack. Explore hash:
+<code>c67eab8ebd1b82a647a27a43427a9e940ed3e6bc44fa280e431297e3f223fe27</code></p>
+<p><strong>CLAIM WARNING: claim variants assume the claim is TRUE for the real product. Adding a claim you cannot honour — COD you won&#x27;t accept, returns you won&#x27;t take, a trial pack that doesn&#x27;t exist, ingredients or origin you can&#x27;t prove — is fraud, not marketing. Only test claims you can actually deliver, and never stuff claims to chase a buy %.</strong></p>
+<p>One lever at a time, on purpose: interactions are not explored
+here (the sample report's trial-pack + COD <em>combination</em>
+reaches the launch threshold; no single lever does). Test a
+combination with <code>compare</code>. Revenue proxy is a relative
+variant index, not a sales forecast.</p>
+</div>
+
 <div class="card"><h2>Benchmarks, exports &amp; API (v1.5.0)</h2>
 <p>Measure us yourself:
 <code>python3 -m janata650 benchmark</code> reports real measured
@@ -180,8 +217,8 @@ sent automatically, ever.</p>
 </div>
 
 <div class="card"><h2>Transparency ledger</h2>
-<p>Entries: 16 · Chain valid: True ·
-Head hash: <code>fd581e5f75c8472ffc2e79cc9025559376a5e7486d8e193dc48eaea97eaeed91</code></p>
+<p>Entries: 18 · Chain valid: True ·
+Head hash: <code>b443084f5c847c0968e1b8f9eda069ac323d6b978ae437b9a93bfb319c4e1362</code></p>
 <p>Verify it yourself: <code>python3 -m janata650 verify</code></p>
 </div>
 </body></html>

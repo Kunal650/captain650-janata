@@ -3,6 +3,57 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.6.0 — what-if variant explorer
+
+- Explore command (`janata650/explore.py`,
+  `python3 -m janata650 explore --offer offer.json [--no-record]`):
+  from one base offer, generates every sensible single-lever
+  variant — price ladder (-30/-15/+15/+30%), channel alternatives
+  (all other channels), adding one supported trust claim, and
+  target-segment variants (14 archetypes + 5 city tiers, plus
+  no-target when the base has one) — scores each on the same
+  10,000 personas with the published rules, and ranks twice: by
+  buy % and by revenue proxy (buy personas × price, a relative
+  index, not a forecast). Output carries best variant + mechanical
+  why, best-by-revenue-proxy, best per family, both full rankings,
+  per-variant deltas vs base, and a deterministic `explore_hash`.
+  Recorded runs append an `explore` ledger entry (hashes + best
+  variant only).
+- Claim honesty, enforced by design: only supported trust claims
+  are generated (`friend_recommendation` is a persona trust
+  driver, not a seller claim; unsupported inventions like
+  `money_back`/`free_shipping` are never generated — supported
+  equivalents are `easy_returns`/`free_delivery`), exactly one
+  claim per variant, and there is deliberately no "add every
+  claim" variant. Every output states the claim warning: a claim
+  must be true for the real product; adding one you cannot honour
+  is fraud, not marketing.
+- One lever at a time, stated in the output: interactions are not
+  explored; combinations go through `compare`. Target variants
+  keep the denominator at all 10,000 personas (positioning fit,
+  not audience size) — also stated.
+- Fictional sample headline (seed 650, 36 variants, recorded in
+  the ledger as an explore example): base 26.7% buy; best single
+  lever add-claim `emi` → 31.15% buy (+4.45 pp, still
+  test-price); best revenue proxy price +30% (₹324, 24.07% buy).
+  No single lever reaches the 35% launch threshold — the sample
+  report's trial-pack + COD combination does. Explore hash
+  `c67eab8ebd1b82a647a27a43427a9e940ed3e6bc44fa280e431297e3f223fe27`.
+  New example file `examples/offer_sample_makhana.json` (the
+  fictional sample offer, labelled in its product name).
+- Dashboard gains a variant-explorer section with the fictional
+  sample's top-5 table and claim warning; README/TRANSPARENCY/
+  AUDIT (step 3g)/API/examples updated.
+- Ledger: fictional explore example + v1.6.0 release entry
+  appended (18 entries total). Revenue still exactly ₹0 / $0.
+- Tests: 66/66 (variant-generation families and claim rules,
+  explore determinism + pinned hash, base demand identical to a
+  full simulation, both rankings sorted/consistent, sample
+  headline numbers, claim-warning presence, old hashes pinned,
+  dashboard section).
+- No scoring, threshold, persona, roster, or pricing changes;
+  all existing hashes unchanged.
+
 ## v1.5.0 — benchmarks, exports, API contract
 
 - Benchmark command (`janata650/benchmark.py`,

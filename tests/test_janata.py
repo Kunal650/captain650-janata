@@ -11,15 +11,20 @@ from janata650.compare import compare_offers
 from janata650.dashboard import DEMO_OFFER, build_dashboard
 from janata650.earning import (catalogue, customer_hash, quote,
                                record_order, revenue_summary)
+from janata650.explore import (ADDABLE_CLAIMS, CLAIM_WARNING,
+                               explore_offer, generate_variants)
 from janata650.export import COUNT_TABLES, build_export, export_csv
 from janata650.intake import (build_intake_report, next_step,
                               render_intake_markdown,
                               validate_intake)
 from janata650.ledger import (append_entry, make_entry, read_ledger,
                               verify_chain, GENESIS_PREV)
-from janata650.personas import (LANGUAGES, generate_roster,
-                               roster_hash)
-from janata650.report import (FICTIONAL_LABEL, build_sample_report,
+from janata650.personas import (ARCHETYPES, CHANNELS, CITY_TIERS,
+                               LANGUAGES, TRUST_DRIVERS, canonical,
+                               generate_roster, roster_hash,
+                               sha256_text)
+from janata650.report import (FICTIONAL_LABEL, SAMPLE_OFFER,
+                              build_sample_report,
                               price_recommendation, render_html,
                               render_markdown)
 from janata650.simulate import (MIN_CELL_PERSONAS,
@@ -760,6 +765,147 @@ class ExportTests(unittest.TestCase):
         self.assertIn("janata650 benchmark", dashboard)
         self.assertIn("janata650 export", dashboard)
         self.assertIn("not model inference", dashboard)
+
+
+class ExploreTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.result = explore_offer(cls.roster, SAMPLE_OFFER)
+        cls.by_id = {v["variant_id"]: v
+                     for v in cls.result["variants"]}
+
+    def test_variant_generation_families(self):
+        variants = generate_variants(SAMPLE_OFFER)
+        self.assertEqual(variants[0]["variant_id"], "base")
+        self.assertEqual(
+            [v["change"]["multiplier"] for v in variants
+             if v["family"] == "price"],
+            [0.7, 0.85, 1.15, 1.3])
+        self.assertEqual(
+            {v["change"]["channel"] for v in variants
+             if v["family"] == "channel"},
+            set(CHANNELS) - {SAMPLE_OFFER["channel"]})
+        # Only supported trust claims, never ones already present,
+        # never friend_recommendation (not a seller claim), never
+        # unsupported inventions like money_back/free_shipping.
+        added = {v["change"]["add_claim"] for v in variants
+                 if v["family"] == "claim"}
+        self.assertEqual(
+            added,
+            set(ADDABLE_CLAIMS) - set(SAMPLE_OFFER["claims"]))
+        self.assertTrue(added <= set(TRUST_DRIVERS))
+        self.assertNotIn("friend_recommendation", added)
+        self.assertNotIn("money_back", added)
+        self.assertNotIn("free_shipping", added)
+        # No claim-stuffing variant: exactly one claim added each.
+        for v in variants:
+            if v["family"] == "claim":
+                self.assertEqual(
+                    len(v["offer"]["claims"]),
+                    len(SAMPLE_OFFER["claims"]) + 1)
+        self.assertEqual(
+            {v["change"]["target_segment"] for v in variants
+             if v["family"] == "target"},
+            set(ARCHETYPES) | set(CITY_TIERS))
+        self.assertEqual(self.result["variant_count"],
+                         len(variants))
+        self.assertEqual(sum(self.result["families"].values()),
+                         len(variants))
+
+    def test_explore_deterministic_and_hash(self):
+        again = explore_offer(self.roster, SAMPLE_OFFER)
+        self.assertEqual(again["explore_hash"],
+                         self.result["explore_hash"])
+        self.assertEqual(
+            self.result["explore_hash"],
+            "c67eab8ebd1b82a647a27a43427a9e940ed3e6bc44fa280e4312"
+            "97e3f223fe27")
+        recomputed = sha256_text(canonical(
+            {k: v for k, v in self.result.items()
+             if k != "explore_hash"}))
+        self.assertEqual(recomputed, self.result["explore_hash"])
+
+    def test_base_demand_matches_full_simulation(self):
+        sim = run_simulation(self.roster, SAMPLE_OFFER)
+        self.assertEqual(self.by_id["base"]["demand"],
+                         sim["demand"])
+        self.assertEqual(self.by_id["base"]["offer_hash"],
+                         sim["offer_hash"])
+
+    def test_rankings_sorted_and_consistent(self):
+        by_buy = [self.by_id[vid] for vid in
+                  self.result["ranking_by_buy"]]
+        self.assertEqual(
+            [v["demand"]["buy_pct"] for v in by_buy],
+            sorted((v["demand"]["buy_pct"] for v in by_buy),
+                   reverse=True))
+        by_proxy = [self.by_id[vid] for vid in
+                    self.result["ranking_by_revenue_proxy"]]
+        self.assertEqual(
+            [v["revenue_proxy_inr"] for v in by_proxy],
+            sorted((v["revenue_proxy_inr"] for v in by_proxy),
+                   reverse=True))
+        for rank, v in enumerate(by_buy, start=1):
+            self.assertEqual(v["rank_by_buy"], rank)
+        for rank, v in enumerate(by_proxy, start=1):
+            self.assertEqual(v["rank_by_revenue_proxy"], rank)
+        self.assertEqual(
+            self.result["best_variant"]["variant_id"],
+            by_buy[0]["variant_id"])
+        self.assertEqual(
+            self.result["best_by_revenue_proxy"]["variant_id"],
+            by_proxy[0]["variant_id"])
+        for family, vid in self.result["best_per_family"].items():
+            self.assertEqual(self.by_id[vid]["family"], family)
+            fam_best = max(
+                (v for v in self.result["variants"]
+                 if v["family"] == family),
+                key=lambda v: v["demand"]["buy_pct"])
+            self.assertEqual(fam_best["variant_id"], vid)
+
+    def test_sample_headline_numbers(self):
+        # Fictional sample: no single lever reaches launch; the
+        # trial-pack + COD combination in the sample report does.
+        best = self.result["best_variant"]
+        self.assertEqual(best["variant_id"], "claim_add_emi")
+        self.assertEqual(best["buy_pct"], 31.15)
+        self.assertEqual(best["verdict"], "test_price")
+        self.assertEqual(
+            self.result["best_by_revenue_proxy"]["variant_id"],
+            "price_130")
+        self.assertIn("why", best)
+        self.assertIn("trust-signal", best["why"])
+
+    def test_claim_warning_and_honest_scope(self):
+        self.assertEqual(self.result["claim_warning"],
+                         CLAIM_WARNING)
+        self.assertIn("fraud", CLAIM_WARNING)
+        self.assertIn("cannot honour", CLAIM_WARNING)
+        blob = json.dumps(self.result)
+        self.assertIn("fraud, not marketing", blob)
+        self.assertIn("not a sales forecast", blob)
+        self.assertIn("One lever at a time", blob)
+        self.assertIn("not LLMs", self.result["honest_scope"])
+
+    def test_old_hashes_unchanged(self):
+        demo = run_simulation(self.roster, DEMO_OFFER)
+        self.assertEqual(
+            demo["result_hash"],
+            "e3843f058e6633d2f00a010042b1832837b8d191afb6ab7ab4"
+            "cab303d3433334")
+        self.assertEqual(
+            roster_hash(self.roster),
+            "ce28371b8ae216580b55314e9b1f989071f300b3473e12a082b"
+            "fda308fa6dde2")
+
+    def test_dashboard_explore_section(self):
+        dashboard = build_dashboard()
+        self.assertIn("What-if variant explorer (v1.6.0)",
+                      dashboard)
+        self.assertIn("janata650 explore", dashboard)
+        self.assertIn(self.result["explore_hash"], dashboard)
+        self.assertIn("fraud, not marketing", dashboard)
 
 
 if __name__ == "__main__":

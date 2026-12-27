@@ -1,4 +1,4 @@
-# API — stable CLI surface (v1.5.0)
+# API — stable CLI surface (v1.6.0)
 
 Captain650 Janata has no server and no network API. The API is the
 CLI: `python3 -m janata650 <command>`, Python 3.9+ standard library
@@ -18,6 +18,7 @@ not real customers and not LLMs. A directional pre-test only.
 | `roster [--seed N]` | Summary of the 10,000 personas | — |
 | `test (--offer FILE \| --name/--category/--price/--channel/--claims/--target) [--seed N] [--ledger PATH] [--no-record]` | Market-test one offer | Ledger entry unless `--no-record` |
 | `compare --offer-a FILE --offer-b FILE [--seed N] [--ledger PATH] [--no-record]` | A/B compare two offers on the same 10,000 personas | Ledger entry unless `--no-record` |
+| `explore --offer FILE [--seed N] [--ledger PATH] [--no-record]` | What-if variant explorer: single-lever price/channel/claim/target variants of one offer, ranked by buy % and revenue proxy | Ledger entry unless `--no-record` |
 | `intake [--file FILE] [--format json\|markdown] [--md-out PATH] [--json-out PATH] [--seed N] [--ledger PATH] [--no-record]` | Validate a free-scan/paid-report intake (file or stdin), emit delivery-ready report | Ledger entry unless `--no-record`; files if `--*-out` given |
 | `verify [--seed N] [--ledger PATH]` | Recompute ledger chain + roster | — |
 | `benchmark [--seed N] [--ledger PATH] [--repeat N]` | Real measured timings (roster, 10k simulation, compare, ledger verify) | — |
@@ -38,7 +39,7 @@ roster check fails; `2` for validation/usage errors (message on
 stderr, `error: ...`). Intake validation lists every problem at
 once and quotes field names only — never identity values.
 
-## Offer input (test / compare)
+## Offer input (test / compare / explore)
 
 ```json
 {
@@ -80,6 +81,23 @@ Keys listed here are stable in 1.x; new keys may be **added**
   top_objections`), `segment_wins, by_segment, language_wins,
   by_language, price_demand_tradeoff, objection_differences,
   honest_scope, compare_hash` (+ `ledger_entry` when recorded).
+- **explore** — `personas, base_offer, base_offer_hash,
+  variant_count, families` (counts per family: `base, price,
+  channel, claim, target`), `ranking_rule, headline, best_variant`
+  (`variant_id, family, label, buy_pct, verdict,
+  buy_delta_pp_vs_base, revenue_proxy_inr, why`),
+  `best_by_revenue_proxy, best_per_family, ranking_by_buy,
+  ranking_by_revenue_proxy` (variant_id lists, best first),
+  `variants` (each: `variant_id, family, label, change, offer,
+  offer_hash, demand, verdict, revenue_proxy_inr,
+  buy_delta_pp_vs_base, revenue_proxy_delta_pct_vs_base,
+  rank_by_buy, rank_by_revenue_proxy`), `claim_warning, warnings,
+  honest_scope, explore_hash` (+ `ledger_entry` when recorded).
+  Variants are single-lever only; claim variants add exactly one
+  supported trust claim (never `friend_recommendation`, never
+  unsupported claims, never an add-every-claim variant) and the
+  output always carries the claim warning: a claim must be true
+  for the real product, adding one you cannot honour is fraud.
 - **roster** — `total_personas, mohallas, personas_per_mohalla,
   department_heads, boss, roster_hash, by_archetype, by_city_tier,
   by_income_band, by_language, by_channel`.
@@ -142,6 +160,10 @@ canonical`, `sha256_text`).
   totals.
 - `compare_hash` — same pattern, excluding `compare_hash`,
   `by_language`, `language_wins` (`compare.HASH_EXCLUDED_KEYS`).
+- `explore_hash` — canonical JSON of the explore result excluding
+  `explore_hash` itself (and before any `ledger_entry` is attached
+  by the CLI). Same seed + same base offer ⇒ identical variants,
+  rankings, and hash.
 - `report_hash` (intake / sample report) — canonical JSON of the
   report body before the hash is inserted (and before any
   `ledger_entry` is attached by the CLI).

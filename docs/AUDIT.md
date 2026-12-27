@@ -32,7 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 16 entries at v1.5.0 (15 at v1.4.0, 13 at
+Expect `"ok": true`, 18 entries at v1.6.0 (16 at v1.5.0, 15 at
+v1.4.0, 13 at
 v1.3.0, 11 at v1.2.0, 9 at v1.1.0, 7 at v1.0.0), roster hash
 matching the ledger. Now tamper: edit any number in
 `data/ledger.jsonl` and run verify again — it must fail. (Undo your
@@ -128,6 +129,27 @@ The stable CLI/JSON/hash contract behind all of this — including
 which derived slices are hash-excluded and why — is
 [API.md](API.md).
 
+## 3g. The variant explorer ranks honestly (v1.6.0)
+
+```bash
+python3 -m janata650 explore \
+  --offer examples/offer_sample_makhana.json --no-record
+```
+
+This is the fictional sample product, labelled in its name.
+Expect 36 variants (base + 4 price + 5 channel + 7 claim + 19
+target), base 26.7% buy, best single lever add-claim `emi` at
+31.15% buy (+4.45 points, verdict still test-price), best revenue
+proxy at price +30% (₹324, 24.07% buy) — demand and revenue proxy
+picking different winners is the point — and explore hash
+`c67eab8ebd1b82a647a27a43427a9e940ed3e6bc44fa280e431297e3f223fe27`,
+identical on every run. Check the claim rules in the output:
+exactly one claim added per claim variant, no "add every claim"
+variant, no unsupported claims (`money_back`, `free_shipping`),
+and the claim warning stating that a claim you cannot honour is
+fraud, not marketing. The recorded explore example in the ledger
+(seq 16) carries this same explore hash.
+
 ## 4. Revenue really starts at zero
 
 ```bash
@@ -154,8 +176,10 @@ issue warning, no workflows), language-slice sums/shape with
 pre-v1.3.0 hashes pinned, the Hinglish FAQ + README Hindi
 summary, the intake pipeline (validation errors, determinism,
 identity privacy, pack upsell logic, runbook/SLA presence), and
-benchmark shape/honest scope plus export determinism with every
-aggregate table summing to 10,000.
+benchmark shape/honest scope, export determinism with every
+aggregate table summing to 10,000, and the variant explorer
+(generation families, supported-claim rules, both rankings,
+pinned explore hash, claim warning).
 
 ## What this audit does NOT prove
 

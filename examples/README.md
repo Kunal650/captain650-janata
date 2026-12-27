@@ -80,3 +80,28 @@ the intake appears **nowhere** in the output — only its
 
 Reminder: these are directional signals from synthetic personas,
 not predictions about real customers.
+
+### offer_sample_makhana.json — what-if variant explorer (v1.6.0)
+
+```bash
+python3 -m janata650 explore \
+  --offer examples/offer_sample_makhana.json --no-record
+```
+
+The fictional sample-report product (labelled in its name; nobody
+paid for it), explored across every single lever: 36 variants
+(base + 4 price + 5 channel + 7 claim + 19 target), ranked by
+buy % and by revenue proxy separately.
+
+- Base: **26.7% buy**, verdict **test_price**
+- Best single lever: **add claim `emi`** → **31.15% buy**
+  (+4.45 points), still test-price — and only valid if EMI is
+  actually offered; the output's claim warning says a claim you
+  cannot honour is fraud, not marketing
+- Best revenue proxy: **price +30% (₹324)** → 24.07% buy,
+  ₹779,146 proxy (relative index, not a forecast)
+- No single lever reaches the 35% launch threshold; the sample
+  report's trial-pack + COD *combination* does — interactions
+  are `compare` territory, by design
+- Explore hash:
+  `c67eab8ebd1b82a647a27a43427a9e940ed3e6bc44fa280e431297e3f223fe27`

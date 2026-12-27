@@ -73,6 +73,17 @@ rules, and the code enforces as many of them as code can.
   1.x contract: commands, JSON keys, hash rules (including
   hash-excluded derived slices), and the additive-only
   versioning promise.
+- **Variant explorer** (v1.6.0): `python3 -m janata650 explore
+  --offer offer.json` generates single-lever variants (price
+  ladder, channel, one supported trust claim, target segment),
+  scores them all on the same 10,000 personas, and ranks by buy %
+  and by revenue proxy separately, with a deterministic
+  `explore_hash`. Claim honesty is structural: only supported
+  claims, one per variant, no "add every claim" variant ever, and
+  every output states that a claim must be true for the real
+  product — adding one you cannot honour is fraud, not marketing.
+  Recorded runs append an `explore` ledger entry (hashes + best
+  variant, no private data).
 - **Calibration**: [docs/CALIBRATION.md](docs/CALIBRATION.md) holds
   the public calibration log — currently **zero entries**, no
   invented accuracy — and the rules that persona weights change
