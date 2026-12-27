@@ -3,6 +3,58 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.4.0 — delivery readiness
+
+- Intake-to-report pipeline (`janata650/intake.py`,
+  `python3 -m janata650 intake --file intake.json`, or stdin):
+  validates a free-scan/paid-report intake (product, category,
+  price_inr, channel, claims, target_segment, pack, currency),
+  rejecting missing/invalid/unknown fields with every problem
+  listed at once (field names only — identity/unknown values are
+  never quoted back), converts it to an offer, runs the
+  simulation, and emits a delivery-ready report as JSON and/or
+  Markdown (`--format`, `--md-out`, `--json-out`): verdict,
+  demand, willingness-to-pay curve + price recommendation,
+  best/worst segments, language slice, top objections with
+  advice, offer/result/report/roster hashes, honest-scope
+  banner, quote, SLA, and a pack-appropriate next step (free
+  scan → Janata Test upsell; paid packs → no hard upsell, one
+  soft retainer mention; retainer → none). Deterministic: same
+  seed + intake = identical report hash.
+- Privacy, enforced and tested: customer identity fields in an
+  intake are reduced to `customer_hash` (the order-book hash)
+  and never echoed into the report, the ledger, or error
+  messages. Recorded runs append an `intake_report` ledger entry
+  with hashes/pack/buy %/verdict only — no product name, no raw
+  identity.
+- Delivery runbook (`docs/RUNBOOK.md`): issue received →
+  validate → quote → payment confirmation (manual, off-platform;
+  never invent payment) → run intake → QA checklist (hashes,
+  fictional labels only on samples, privacy grep, boss sign-off)
+  → deliver → record revenue only when actually paid →
+  calibration follow-up ask. SLA table matching FREE_SCAN (free
+  3 working days best effort, Janata Test 48h, Launch Pack
+  4 days, retainer 24h priority), refund/redo policy draft
+  (honest, explicitly not legal advice), and escalation to
+  Captain650 boss decisions.
+- Example: `examples/intake_example.json` (fictional product and
+  customer, labelled) — buy 22.03%, verdict test_price, result
+  hash
+  `a59c13ee43f9412af4ed8002acb923b7d972a21df5875a65ba32036c8dc9d210`,
+  report hash
+  `83c4fd0e3a2b04593503c1e4e4b9b9d803d4d90f5762a69469973261204292d7`,
+  recorded in the ledger as a fictional-labelled intake run.
+- Dashboard gains a delivery-readiness section (intake command,
+  SLA, privacy, runbook link); README/TRANSPARENCY/AUDIT updated.
+- Ledger: fictional intake example and v1.4.0 release entries
+  appended (15 entries total). Revenue still exactly ₹0 / $0.
+- Tests: 51/51 (intake validation errors, aliases/string inputs,
+  pipeline determinism/completeness, identity privacy incl.
+  error messages, pack upsell logic, CLI stdin/Markdown,
+  runbook/dashboard delivery sections).
+- No scoring, threshold, persona, roster, or pricing changes;
+  all existing hashes unchanged.
+
 ## v1.3.0 — India-language depth
 
 - Language slice in simulation output: every `test`/`demo` result

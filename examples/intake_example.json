@@ -1,0 +1,12 @@
+{
+  "fictional": true,
+  "customer_name": "Fictional Example Customer",
+  "product": "Fictional: Jaggery Peanut Chikki Bites (200g)",
+  "category": "food_beverage",
+  "price_inr": 179,
+  "channel": "quick_commerce",
+  "claims": ["natural_ingredients", "made_in_india", "cod", "free_delivery"],
+  "target_segment": "homemaker",
+  "pack": "demo_scan",
+  "currency": "INR"
+}

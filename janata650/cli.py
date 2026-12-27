@@ -8,6 +8,7 @@ from . import DEFAULT_SEED, __version__
 from .compare import compare_offers
 from .dashboard import DEMO_OFFER, write_dashboard
 from .earning import catalogue, quote, record_order, revenue_summary
+from .intake import build_intake_report, render_intake_markdown
 from .ledger import DEFAULT_LEDGER, append_entry, read_ledger, verify_chain
 from .personas import generate_roster, roster_hash, roster_summary
 from .report import write_sample_report
@@ -95,6 +96,23 @@ def main(argv=None) -> int:
                    default=os.path.join("docs", "SAMPLE_REPORT.md"))
     p.add_argument("--html-out",
                    default=os.path.join("docs", "sample-report.html"))
+
+    p = sub.add_parser(
+        "intake",
+        help="validate a free-scan/paid-report intake JSON and emit "
+             "a delivery-ready report (Markdown + JSON)")
+    p.add_argument("--file",
+                   help="path to intake JSON file ('-' or omitted: "
+                        "read stdin)")
+    p.add_argument("--format", default="json",
+                   choices=["json", "markdown"],
+                   help="stdout format (default json)")
+    p.add_argument("--md-out", help="also write Markdown report here")
+    p.add_argument("--json-out", help="also write JSON report here")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+    p.add_argument("--no-record", action="store_true",
+                   help="do not append this run to the public ledger")
 
     p = sub.add_parser("quote", help="deterministic price quote")
     p.add_argument("--pack", required=True,
@@ -187,6 +205,46 @@ def main(argv=None) -> int:
         elif args.command == "sample-report":
             _print(write_sample_report(args.md_out, args.html_out,
                                        args.seed))
+        elif args.command == "intake":
+            if args.file and args.file != "-":
+                with open(args.file, encoding="utf-8") as fh:
+                    raw_intake = json.load(fh)
+            else:
+                raw_intake = json.load(sys.stdin)
+            roster = generate_roster(args.seed)
+            report = build_intake_report(roster, raw_intake,
+                                         args.seed)
+            markdown = render_intake_markdown(report)
+            if not args.no_record:
+                entry = append_entry(args.ledger, "intake_report", {
+                    "seed": args.seed,
+                    "roster_hash": report["roster_hash"],
+                    "offer_hash": report["offer_hash"],
+                    "result_hash": report["result_hash"],
+                    "report_hash": report["report_hash"],
+                    "pack": report["intake"]["pack"],
+                    "currency": report["intake"]["currency"],
+                    "buy_pct": report["demand"]["buy_pct"],
+                    "verdict": report["verdict"]["code"],
+                    "fictional": report["fictional"],
+                    "customer_hash":
+                        report["intake"]["customer_hash"],
+                })
+                report["ledger_entry"] = {"seq": entry["seq"],
+                                          "hash": entry["hash"]}
+            for path, text in ((args.md_out, markdown),
+                               (args.json_out, json.dumps(
+                                   report, indent=2,
+                                   ensure_ascii=False) + "\n")):
+                if path:
+                    parent = os.path.dirname(os.path.abspath(path))
+                    os.makedirs(parent, exist_ok=True)
+                    with open(path, "w", encoding="utf-8") as fh:
+                        fh.write(text)
+            if args.format == "markdown":
+                print(markdown, end="")
+            else:
+                _print(report)
         elif args.command == "quote":
             _print(quote(args.pack, args.currency, args.quantity))
         elif args.command == "packs":

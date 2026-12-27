@@ -45,6 +45,18 @@ rules, and the code enforces as many of them as code can.
   states prices, limits, and privacy in plain language, linked
   from the README (which also carries a Hindi summary), the
   dashboard, and the free-scan funnel doc.
+- **Delivery pipeline** (v1.4.0): `python3 -m janata650 intake`
+  validates a free-scan/paid-report intake and emits the
+  delivery-ready report (Markdown + JSON). Customer identity
+  fields are reduced to `customer_hash` (same hash as the order
+  book) and are never echoed into the report, the ledger, or
+  error messages; unknown intake fields are rejected by name
+  only. Recorded runs append an `intake_report` ledger entry with
+  hashes, pack, buy %, and verdict — no product name, no raw
+  identity. The whole delivery process, including manual
+  off-platform payment confirmation and recording revenue only
+  when actually paid, is public in
+  [docs/RUNBOOK.md](docs/RUNBOOK.md).
 - **Calibration**: [docs/CALIBRATION.md](docs/CALIBRATION.md) holds
   the public calibration log — currently **zero entries**, no
   invented accuracy — and the rules that persona weights change

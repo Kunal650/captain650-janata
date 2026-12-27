@@ -32,8 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 13 entries at v1.3.0 (11 at v1.2.0, 9 at
-v1.1.0, 7 at v1.0.0), roster hash
+Expect `"ok": true`, 15 entries at v1.4.0 (13 at v1.3.0, 11 at
+v1.2.0, 9 at v1.1.0, 7 at v1.0.0), roster hash
 matching the ledger. Now tamper: edit any number in
 `data/ledger.jsonl` and run verify again — it must fail. (Undo your
 edit afterwards.)
@@ -83,6 +83,27 @@ input, so slice differences reflect mohalla mix, not causation.
 The Hinglish buyer FAQ ([FAQ_HINGLISH.md](FAQ_HINGLISH.md)) states
 the same limits in plain language.
 
+## 3e. The intake pipeline is reproducible and private (v1.4.0)
+
+```bash
+python3 -m janata650 intake --file examples/intake_example.json --no-record
+```
+
+The example intake is fictional and labelled as such in the file
+and the report. Expect verdict `test_price`, buy 22.03%, result
+hash
+`a59c13ee43f9412af4ed8002acb923b7d972a21df5875a65ba32036c8dc9d210`
+and report hash
+`83c4fd0e3a2b04593503c1e4e4b9b9d803d4d90f5762a69469973261204292d7`
+— both recorded in the ledger. Note what is **absent**: the
+example's customer name appears nowhere in the output, only its
+`customer_hash`. Feed it a broken intake (missing price, unknown
+pack) and it must reject it listing every problem, quoting field
+names only. How a real order flows through this pipeline —
+validation, quote, manual payment confirmation, QA, delivery,
+revenue recorded only when actually paid — is public in
+[RUNBOOK.md](RUNBOOK.md).
+
 ## 4. Revenue really starts at zero
 
 ```bash
@@ -106,8 +127,9 @@ privacy (no raw customer name stored), dashboard generation, A/B
 compare determinism/winner/tie logic, the free-scan/paid-report
 issue templates (required fields, honest-scope checkbox, public-
 issue warning, no workflows), language-slice sums/shape with
-pre-v1.3.0 hashes pinned, and the Hinglish FAQ + README Hindi
-summary.
+pre-v1.3.0 hashes pinned, the Hinglish FAQ + README Hindi
+summary, and the intake pipeline (validation errors, determinism,
+identity privacy, pack upsell logic, runbook/SLA presence).
 
 ## What this audit does NOT prove
 

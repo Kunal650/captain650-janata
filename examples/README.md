@@ -55,5 +55,28 @@ This trade-off — more buyers vs more rupees per buyer — is exactly
 the judgement the paid Launch Pack sells across up to 10 variants.
 See [../docs/FREE_SCAN.md](../docs/FREE_SCAN.md).
 
+### intake_example.json — intake-to-report pipeline (v1.4.0)
+
+```bash
+python3 -m janata650 intake --file examples/intake_example.json --no-record
+python3 -m janata650 intake --file examples/intake_example.json \
+    --no-record --format markdown
+```
+
+Fictional product and fictional customer, labelled in the file and
+in every report rendering; nobody paid for it. The customer name in
+the intake appears **nowhere** in the output — only its
+`customer_hash`.
+
+- Jaggery Peanut Chikki Bites (fictional), ₹179, quick commerce,
+  target homemakers, free demo scan
+- Buy **22.03%** (2,203) · Maybe **63.56%** · No **14.41%**
+- Verdict: **test_price**; free pack, so the report ends with the
+  Janata Test next step (paid packs get no hard upsell)
+- Result hash:
+  `a59c13ee43f9412af4ed8002acb923b7d972a21df5875a65ba32036c8dc9d210`
+- Report hash:
+  `83c4fd0e3a2b04593503c1e4e4b9b9d803d4d90f5762a69469973261204292d7`
+
 Reminder: these are directional signals from synthetic personas,
 not predictions about real customers.

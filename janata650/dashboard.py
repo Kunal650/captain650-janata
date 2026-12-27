@@ -146,6 +146,27 @@ absolute %), and the public calibration log — currently
 <a href="CALIBRATION.md">docs/CALIBRATION.md</a>.</p>
 </div>
 
+
+<div class="card"><h2>Delivery readiness (v1.4.0)</h2>
+<p>From intake to delivered report in hours, with no improvisation
+about money or privacy. The <code>intake</code> command validates a
+free-scan / paid-report intake and emits the delivery-ready report
+(Markdown + JSON): verdict, demand, willingness-to-pay curve,
+segment and language slices, objections, and hashes you can
+recompute.</p>
+<p><code>python3 -m janata650 intake --file intake.json
+--md-out report.md --json-out report.json</code></p>
+<p>Customer identity in an intake is stored only as a hash — raw
+name, email, and phone never appear in the report or the public
+ledger. SLA: free scan 3 working days best effort, Janata Test
+48 hours, Launch Pack 4 days, retainer 24-hour priority. Payment
+is manual and off-platform; revenue is recorded only when actually
+paid. Full step-by-step: <a href="RUNBOOK.md">docs/RUNBOOK.md</a>
+(validation, quote, payment confirmation, QA checklist, delivery,
+refund/redo draft, calibration follow-up, escalation to
+Captain650).</p>
+</div>
+
 <div class="card"><h2>Pricing (open-source core is free)</h2>
 <p>The code, personas, and scoring are free forever. What is sold is
 the done-for-you report: variant testing, interpretation, and

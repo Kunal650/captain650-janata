@@ -62,6 +62,9 @@ python3 -m janata650 test --name "My Product" --category fashion \
 python3 -m janata650 compare --offer-a examples/offer_millet_snack.json \
     --offer-b examples/offer_millet_snack_249.json --no-record
                                           # A/B compare (Launch Pack engine)
+python3 -m janata650 intake --file examples/intake_example.json --no-record
+                                          # intake -> delivery report
+                                          # (fictional example, labelled)
 python3 -m janata650 verify               # recompute ledger + roster
 python3 -m janata650 sample-report        # free sample paid report
                                           # (fictional product, labelled)
@@ -158,6 +161,21 @@ integration, no fake checkout. How to check Janata against your
 own real data, and the public calibration log (currently zero
 entries — empty is the truth): [docs/CALIBRATION.md](docs/CALIBRATION.md).
 
+**Delivery readiness (v1.4.0):** the `intake` command turns a
+free-scan/paid-report intake JSON into a delivery-ready report
+(Markdown + JSON) — validated fields, verdict, demand, WTP curve,
+segment + language slices, objections, hashes, honest-scope banner,
+and a pack-appropriate next step (free → Janata Test upsell; paid →
+no hard upsell). Customer identity in an intake is reduced to a
+hash and never echoed into the report or ledger. The full
+step-by-step — issue → validate → quote → manual off-platform
+payment confirmation → run → QA checklist → deliver → record
+revenue only when actually paid → calibration follow-up — is in
+[docs/RUNBOOK.md](docs/RUNBOOK.md), with the SLA table (free 3
+working days best effort, Janata Test 48h, Launch Pack 4 days),
+a refund/redo draft, and escalation to Captain650. So the first
+paying customer can be served in hours.
+
 **Public revenue so far: ₹0 / $0.** That is the truth, and it will be
 updated in the open as real orders arrive.
 
@@ -177,12 +195,13 @@ updated in the open as real orders arrive.
 
 ```
 janata650/   personas.py  simulate.py  compare.py  ledger.py
-             earning.py   dashboard.py report.py   cli.py
-             __main__.py
+             earning.py   dashboard.py report.py   intake.py
+             cli.py       __main__.py
 data/        ledger.jsonl (public, hash-chained)
 examples/    example offers + A/B compare example, expected outputs
 docs/        EARNING.md  LAUNCH.md  AUDIT.md  OUTREACH.md
              FREE_SCAN.md  CALIBRATION.md  FAQ_HINGLISH.md
+             RUNBOOK.md (delivery: intake -> report, SLA, QA)
              SAMPLE_REPORT.md  sample-report.html
              index.html (dashboard / landing page)
 .github/     ISSUE_TEMPLATE/free-scan.yml + paid-report.yml

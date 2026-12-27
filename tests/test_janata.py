@@ -8,8 +8,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from janata650.compare import compare_offers
 from janata650.dashboard import DEMO_OFFER, build_dashboard
-from janata650.earning import (catalogue, quote, record_order,
-                               revenue_summary)
+from janata650.earning import (catalogue, customer_hash, quote,
+                               record_order, revenue_summary)
+from janata650.intake import (build_intake_report, next_step,
+                              render_intake_markdown,
+                              validate_intake)
 from janata650.ledger import (append_entry, make_entry, read_ledger,
                               verify_chain, GENESIS_PREV)
 from janata650.personas import (LANGUAGES, generate_roster,
@@ -459,6 +462,166 @@ class IssueTemplateTests(unittest.TestCase):
     def test_no_workflows_directory(self):
         self.assertFalse(os.path.exists(
             os.path.join(self.ROOT, ".github", "workflows")))
+
+
+class IntakeTests(unittest.TestCase):
+    """v1.4.0: intake-to-report delivery pipeline."""
+
+    ROOT = os.path.join(os.path.dirname(__file__), "..")
+    INTAKE = {"product": "Test Snack", "category": "food_beverage",
+              "price_inr": 299, "channel": "quick_commerce",
+              "claims": ["discount", "free_delivery"],
+              "target_segment": None, "pack": "demo_scan",
+              "currency": "INR"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.report = build_intake_report(cls.roster, dict(cls.INTAKE))
+
+    def test_validation_collects_all_errors(self):
+        with self.assertRaises(ValueError) as ctx:
+            validate_intake({"product": "", "category": "nope",
+                             "price_inr": -5, "channel": "moon",
+                             "claims": ["magic"], "pack": "gold",
+                             "currency": "EUR",
+                             "target_segment": "aliens",
+                             "surprise_field": "x"})
+        msg = str(ctx.exception)
+        for field in ("product", "category", "price_inr", "channel",
+                      "magic", "pack", "currency", "target_segment",
+                      "surprise_field"):
+            self.assertIn(field, msg)
+
+    def test_validation_aliases_and_string_inputs(self):
+        intake = validate_intake({
+            "product_name": "  Snack  ", "category": "food_beverage",
+            "price_inr": "\u20b91,499", "channel": "local_store",
+            "claims": "cod, discount", "pack": "free",
+            "currency": "usd"})
+        self.assertEqual(intake["product"], "Snack")
+        self.assertEqual(intake["price_inr"], 1499.0)
+        self.assertEqual(intake["claims"], ["cod", "discount"])
+        self.assertEqual(intake["pack"], "demo_scan")
+        self.assertEqual(intake["currency"], "USD")
+        self.assertIsNone(intake["customer_hash"])
+
+    def test_pipeline_deterministic_and_complete(self):
+        again = build_intake_report(self.roster, dict(self.INTAKE))
+        self.assertEqual(again["report_hash"],
+                         self.report["report_hash"])
+        self.assertEqual(again["result_hash"],
+                         self.report["result_hash"])
+        for key in ("verdict", "demand", "willingness_to_pay_curve",
+                    "best_segments", "worst_segments", "by_language",
+                    "top_tier_language_cells", "top_objections",
+                    "offer_hash", "result_hash", "report_hash",
+                    "roster_hash", "honest_scope_banner", "next_step",
+                    "quote", "pack"):
+            self.assertIn(key, self.report)
+        self.assertEqual(sum(s["personas"] for s in
+                             self.report["by_language"].values()),
+                         10000)
+        md = render_intake_markdown(self.report)
+        for section in ("## Verdict", "## Willingness to pay",
+                        "## Demand by preferred language",
+                        "## Top objections", "## Next step",
+                        "Honest scope"):
+            self.assertIn(section, md)
+        self.assertNotIn("FICTIONAL", md)
+
+    def test_privacy_raw_identity_never_echoed(self):
+        raw = dict(self.INTAKE, pack="janata_test",
+                   customer_name="Priya Sharma Secretname",
+                   customer_email="priya.secret@example.com",
+                   customer_phone="+91-99999-88888")
+        report = build_intake_report(self.roster, raw)
+        blob = json.dumps(report) + render_intake_markdown(report)
+        for secret in ("Priya", "Secretname", "priya.secret",
+                       "99999", "88888"):
+            self.assertNotIn(secret, blob)
+        # Hash matches the order-book hash for the same customer.
+        self.assertEqual(report["intake"]["customer_hash"],
+                         customer_hash("Priya Sharma Secretname"))
+        # Error messages never quote identity/unknown values either.
+        with self.assertRaises(ValueError) as ctx:
+            validate_intake(dict(raw, category="bad",
+                                 mystery="topsecretvalue"))
+        self.assertNotIn("topsecretvalue", str(ctx.exception))
+        self.assertNotIn("Priya", str(ctx.exception))
+
+    def test_pack_upsell_logic(self):
+        free = next_step("demo_scan", "INR")
+        self.assertEqual(free["kind"], "upsell")
+        self.assertIn("Janata Test", free["text"])
+        self.assertIn("2,999", free["text"])
+        for paid in ("janata_test", "launch_pack"):
+            step = next_step(paid, "USD")
+            self.assertEqual(step["kind"], "soft_mention")
+            self.assertIn("No upsell", step["text"])
+        self.assertEqual(next_step("scale_retainer", "INR")["kind"],
+                         "none")
+        # And through the full pipeline:
+        paid_report = build_intake_report(
+            self.roster, dict(self.INTAKE, pack="janata_test"))
+        self.assertEqual(paid_report["next_step"]["kind"],
+                         "soft_mention")
+        self.assertEqual(paid_report["quote"]["total"], 2999)
+        self.assertIn("48 hours", paid_report["pack"]["sla"])
+
+    def test_example_intake_fictional_and_valid(self):
+        with open(os.path.join(self.ROOT, "examples",
+                               "intake_example.json"),
+                  encoding="utf-8") as fh:
+            raw = json.load(fh)
+        self.assertTrue(raw["fictional"])
+        self.assertIn("Fictional", raw["product"])
+        report = build_intake_report(self.roster, raw)
+        self.assertTrue(report["fictional"])
+        self.assertEqual(report["demand"]["buy_pct"], 22.03)
+        self.assertEqual(report["verdict"]["code"], "test_price")
+        md = render_intake_markdown(report)
+        self.assertIn("FICTIONAL EXAMPLE", md)
+        self.assertNotIn("Fictional Example Customer", md)
+        self.assertNotIn("Fictional Example Customer",
+                         json.dumps(report))
+
+    def test_cli_intake_stdin_markdown(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        from janata650.cli import main
+        out = io.StringIO()
+        with patch.object(sys, "stdin",
+                          io.StringIO(json.dumps(self.INTAKE))), \
+                redirect_stdout(out):
+            code = main(["intake", "--no-record",
+                         "--format", "markdown"])
+        self.assertEqual(code, 0)
+        self.assertIn("## Verdict", out.getvalue())
+        # Invalid intake via CLI: exit 2, no crash.
+        out = io.StringIO()
+        with patch.object(sys, "stdin", io.StringIO('{"x": 1}')), \
+                redirect_stdout(out):
+            code = main(["intake", "--no-record"])
+        self.assertEqual(code, 2)
+
+    def test_runbook_and_dashboard_delivery_sections(self):
+        with open(os.path.join(self.ROOT, "docs", "RUNBOOK.md"),
+                  encoding="utf-8") as fh:
+            runbook = fh.read()
+        for phrase in ("3 working days", "48 hours", "4 days",
+                       "Payment confirmation (manual, off-platform)",
+                       "Never invent", "QA checklist",
+                       "only when actually paid",
+                       "Refund / redo policy",
+                       "not legal advice",
+                       "Calibration follow-up",
+                       "Escalation", "Captain650"):
+            self.assertIn(phrase, runbook)
+        dashboard = build_dashboard()
+        self.assertIn("RUNBOOK.md", dashboard)
+        self.assertIn("janata650 intake", dashboard)
 
 
 if __name__ == "__main__":
