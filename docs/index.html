@@ -40,6 +40,14 @@ Real interest exists but price/offer fit is not proven. Test a lower price or st
 <p>Result hash: <code>e3843f058e6633d2f00a010042b1832837b8d191afb6ab7ab4cab303d3433334</code></p>
 <h3>Willingness-to-pay curve</h3>
 <table><tr><th>Price</th><th>Buy %</th></tr><tr><td>₹150</td><td>30.68%</td></tr><tr><td>₹224</td><td>27.49%</td></tr><tr><td>₹269</td><td>25.91%</td></tr><tr><td>₹299</td><td>24.93%</td></tr><tr><td>₹329</td><td>23.88%</td></tr><tr><td>₹374</td><td>22.43%</td></tr><tr><td>₹448</td><td>20.5%</td></tr><tr><td>₹598</td><td>17.48%</td></tr></table>
+<h3>Demand by preferred language (v1.3.0)</h3>
+<table><tr><th>Language</th><th>Personas</th><th>Buy %</th>
+<th>Maybe %</th><th>No %</th></tr><tr><td>hindi</td><td>1,238</td><td>29.56%</td><td>59.13%</td><td>11.31%</td></tr><tr><td>gujarati</td><td>478</td><td>29.29%</td><td>60.46%</td><td>10.25%</td></tr><tr><td>telugu</td><td>1,784</td><td>26.85%</td><td>62.72%</td><td>10.43%</td></tr><tr><td>malayalam</td><td>951</td><td>25.66%</td><td>63.3%</td><td>11.04%</td></tr><tr><td>english</td><td>773</td><td>24.71%</td><td>62.35%</td><td>12.94%</td></tr><tr><td>tamil</td><td>922</td><td>24.3%</td><td>65.84%</td><td>9.87%</td></tr><tr><td>punjabi</td><td>1,055</td><td>24.27%</td><td>63.03%</td><td>12.7%</td></tr><tr><td>marathi</td><td>791</td><td>21.74%</td><td>61.19%</td><td>17.07%</td></tr><tr><td>kannada</td><td>1,016</td><td>21.46%</td><td>65.26%</td><td>13.29%</td></tr><tr><td>bengali</td><td>992</td><td>20.46%</td><td>66.94%</td><td>12.6%</td></tr></table>
+<p>Strongest city-tier x language cell:
+<strong>metro /
+punjabi</strong> —
+44.95% buy (109 personas).
+Language is not a scoring input. Language and tier x language slices re-aggregate the same votes; differences reflect the mohalla mix (city tier, income, channel) correlated with each language in the roster, not a claim that a language causes demand. Use slices to decide where to pilot and which language to write copy in first — then validate with real customers.</p>
 <h3>Top objections</h3>
 <table><tr><th>Objection</th><th>Personas</th></tr><tr><td>channel_mismatch</td><td>3,456</td></tr><tr><td>missing_trust_signal</td><td>2,298</td></tr><tr><td>low_category_interest</td><td>1,743</td></tr><tr><td>price_too_high</td><td>10</td></tr></table>
 </div>
@@ -72,6 +80,10 @@ wins/losses, the price/demand trade-off, and objection differences:
 b.json</code>. Example: the millet snack at ₹249 beats ₹299 on
 demand (26.7% vs 24.93% buy) but loses the revenue proxy — which
 matters depends on your margins. That judgement is the paid part.</p>
+<p>Hinglish me samjho: <a href="FAQ_HINGLISH.md">buyer FAQ
+(Hinglish)</a> — Janata kya hai, kya nahi hai, price kitna hai,
+free scan aur order kaise hota hai, privacy ka sach. Plain
+language, no sales talk.</p>
 <p>How to check us against your own real data (rank order, not
 absolute %), and the public calibration log — currently
 <strong>zero entries</strong>, because empty is the truth:
@@ -117,8 +129,8 @@ sent automatically, ever.</p>
 </div>
 
 <div class="card"><h2>Transparency ledger</h2>
-<p>Entries: 11 · Chain valid: True ·
-Head hash: <code>1eae768890b1fbb53a48b8892122d7858799af4ae176b8b8c9098b21c0cabf9c</code></p>
+<p>Entries: 13 · Chain valid: True ·
+Head hash: <code>83190e092ece8c94f4a2e85c34028a23d4f01825b52c90b736db84916585cb9d</code></p>
 <p>Verify it yourself: <code>python3 -m janata650 verify</code></p>
 </div>
 </body></html>

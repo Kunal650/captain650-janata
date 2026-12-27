@@ -33,6 +33,18 @@ rules, and the code enforces as many of them as code can.
   (`.github/ISSUE_TEMPLATE/`) warn in-form that issues are public
   and require an honest-scope acknowledgement. Paid work can be
   delivered privately; free scans via issue cannot be.
+- **Language slices**: `test`/`compare` output includes demand by
+  preferred language and top city-tier × language cells
+  (v1.3.0). These are additive derived breakdowns, excluded from
+  `result_hash`/`compare_hash` so hashes published since v1.0.0
+  stay byte-identical; anyone can recompute the slices from
+  seed + offer, and tests assert they sum to the hashed totals.
+  Language is not a scoring input — slice differences reflect
+  mohalla mix, and every rendering says so.
+- **Buyer FAQ in Hinglish**: [docs/FAQ_HINGLISH.md](docs/FAQ_HINGLISH.md)
+  states prices, limits, and privacy in plain language, linked
+  from the README (which also carries a Hindi summary), the
+  dashboard, and the free-scan funnel doc.
 - **Calibration**: [docs/CALIBRATION.md](docs/CALIBRATION.md) holds
   the public calibration log — currently **zero entries**, no
   invented accuracy — and the rules that persona weights change

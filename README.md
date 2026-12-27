@@ -3,6 +3,20 @@
 **Before a founder or brand spends on stock, ads, or a ₹1.5 lakh survey,
 10,000 synthetic Indian customer personas vote with their wallets.**
 
+> **हिंदी में सारांश:** Captain650 Janata एक ओपन-सोर्स मार्केट-टेस्ट
+> टूल है। इसमें 10,000 कृत्रिम (synthetic) भारतीय ग्राहक personas हैं —
+> 100 मोहल्ले, हर मोहल्ले में 100 personas, और सबसे ऊपर बॉस Captain650।
+> आप अपना product, price, channel और claims देते हैं; हर persona
+> buy / maybe / no वोट देता है। नतीजे में demand %, price curve,
+> segment और भाषा-वार (language-wise) breakdown, मुख्य आपत्तियाँ
+> (objections) और Captain650 का verdict — launch / test-price /
+> rework — मिलता है। ईमानदार सीमा: ये असली ग्राहक नहीं हैं और यह
+> असली market research का विकल्प नहीं है; यह सिर्फ़ स्टॉक, विज्ञापन
+> या बड़े सर्वे पर पैसा लगाने से पहले की एक सस्ती, पारदर्शी
+> directional जाँच है। कोड हमेशा मुफ़्त है; paid report ₹2,999 से
+> शुरू होती है और public revenue अभी ₹0 है। Hinglish में पूरी
+> जानकारी: [docs/FAQ_HINGLISH.md](docs/FAQ_HINGLISH.md).
+
 Captain650 is the boss of the whole operation:
 
 ```
@@ -14,7 +28,8 @@ Captain650 (boss)
 
 Give Janata an offer — product, category, price, channel, claims — and
 every persona scores it: **buy / maybe / no**. You get demand %, a
-willingness-to-pay curve, segment and mohalla breakdowns, the top
+willingness-to-pay curve, segment, mohalla, and preferred-language
+breakdowns (plus top city-tier × language cells), the top
 objections with counts, best/worst segments, and a Captain650 verdict
 (**launch / test-price / rework**) with publicly stated thresholds.
 
@@ -129,7 +144,8 @@ Outreach drafts (nothing sent): [docs/OUTREACH.md](docs/OUTREACH.md).
 (template in `.github/ISSUE_TEMPLATE/`) or run the CLI yourself —
 but note GitHub issues are **public**, so never post anything
 private there; paid reports can stay private. Funnel, turnaround,
-and free-vs-paid details: [docs/FREE_SCAN.md](docs/FREE_SCAN.md).
+and free-vs-paid details: [docs/FREE_SCAN.md](docs/FREE_SCAN.md). Buyer questions in
+plain Hinglish: [docs/FAQ_HINGLISH.md](docs/FAQ_HINGLISH.md).
 Choosing between variants is the Launch Pack's core: the `compare`
 command runs two offers on the same 10,000 personas and reports the
 winner with margin, per-segment wins/losses, price/demand
@@ -166,7 +182,7 @@ janata650/   personas.py  simulate.py  compare.py  ledger.py
 data/        ledger.jsonl (public, hash-chained)
 examples/    example offers + A/B compare example, expected outputs
 docs/        EARNING.md  LAUNCH.md  AUDIT.md  OUTREACH.md
-             FREE_SCAN.md  CALIBRATION.md
+             FREE_SCAN.md  CALIBRATION.md  FAQ_HINGLISH.md
              SAMPLE_REPORT.md  sample-report.html
              index.html (dashboard / landing page)
 .github/     ISSUE_TEMPLATE/free-scan.yml + paid-report.yml
@@ -180,7 +196,9 @@ tests/       unittest suite
   research and the public calibration log
   ([docs/CALIBRATION.md](docs/CALIBRATION.md), currently zero
   entries) — never against invented data.
-- Hindi + regional-language report summaries.
+- Report summaries in more Indian languages (Hinglish buyer FAQ
+  and this README's Hindi summary shipped in v1.3.0; full report
+  summaries still to come).
 - Hosted demo scan page (the CLI stays free and canonical).
 - CI workflow file once repository permissions allow adding it.
 - Optional LLM-written report narrative on top of the deterministic

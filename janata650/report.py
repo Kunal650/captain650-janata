@@ -183,6 +183,10 @@ def build_sample_report(seed: int = 650) -> dict:
         "best_segments": result["best_segments"],
         "worst_segments": result["worst_segments"],
         "by_city_tier": result["by_city_tier"],
+        "by_language": result["by_language"],
+        "top_tier_language_cells":
+            result["top_tier_language_cells"],
+        "language_slice_note": result["language_slice_note"],
         "top_objections": [
             {**o, "advice": OBJECTION_ADVICE.get(o["objection"], "")}
             for o in result["top_objections"]],
@@ -194,6 +198,10 @@ def build_sample_report(seed: int = 650) -> dict:
             "and target-segment combinations chosen for your decision",
             "Written interpretation of objections and segment winners "
             "for your category, not a generic template",
+            "Language-slice reading: which preferred-language and "
+            "city-tier x language pockets respond first, so pilot "
+            "city and copy language are chosen on numbers, not "
+            "guesswork (sample section 5 shows the format)",
             "A concrete next-step plan: what to pilot, at what price, "
             "in which segment/channel, and what result would change "
             "the verdict",
@@ -329,6 +337,27 @@ def render_markdown(report: dict) -> str:
     for tier, s in report["by_city_tier"].items():
         lines.append(f"| {tier} | {s['personas']:,} | {s['buy_pct']}% "
                      f"| {s['maybe_pct']}% | {s['no_pct']}% |")
+    lines += ["", "By preferred language (v1.3.0 language slice):",
+              "",
+              "| Language | Personas | Share % | Buy % | Maybe % | "
+              "No % |",
+              "|---|---|---|---|---|---|"]
+    for language, s in sorted(
+            report["by_language"].items(),
+            key=lambda kv: -kv[1]["buy_pct"]):
+        lines.append(f"| {language} | {s['personas']:,} | "
+                     f"{s['share_pct']}% | {s['buy_pct']}% | "
+                     f"{s['maybe_pct']}% | {s['no_pct']}% |")
+    lines += ["", "Top city-tier x language cells by buy % "
+              "(cells under 50 personas are not ranked):", "",
+              "| City tier | Language | Personas | Buy % | "
+              "Maybe % | No % |",
+              "|---|---|---|---|---|---|"]
+    for c in report["top_tier_language_cells"]:
+        lines.append(f"| {c['city_tier']} | {c['language']} | "
+                     f"{c['personas']:,} | {c['buy_pct']}% | "
+                     f"{c['maybe_pct']}% | {c['no_pct']}% |")
+    lines += ["", f"Honest note: {report['language_slice_note']}"]
     lines += [
         "",
         "## 6. Top objections (why non-buyers hold back)",
@@ -424,6 +453,16 @@ def render_html(report: dict) -> str:
     seg_rows = lambda segs: [
         (s["segment"], f"{s['personas']:,}", f"{s['buy_pct']}%",
          f"{s['maybe_pct']}%", f"{s['no_pct']}%") for s in segs]
+    language_rows = [
+        (language, f"{s['personas']:,}", f"{s['share_pct']}%",
+         f"{s['buy_pct']}%", f"{s['maybe_pct']}%", f"{s['no_pct']}%")
+        for language, s in sorted(
+            report["by_language"].items(),
+            key=lambda kv: -kv[1]["buy_pct"])]
+    cell_rows = [
+        (c["city_tier"], c["language"], f"{c['personas']:,}",
+         f"{c['buy_pct']}%", f"{c['maybe_pct']}%", f"{c['no_pct']}%")
+        for c in report["top_tier_language_cells"]]
     tier_rows = [
         (tier, f"{s['personas']:,}", f"{s['buy_pct']}%",
          f"{s['maybe_pct']}%", f"{s['no_pct']}%")
@@ -506,7 +545,15 @@ recommendation</h2>{banner}
        seg_rows(report['worst_segments']))}
 <h3>By city tier</h3>
 {table(["City tier", "Personas", "Buy %", "Maybe %", "No %"],
-       tier_rows)}</div>
+       tier_rows)}
+<h3>By preferred language (v1.3.0 language slice)</h3>
+{table(["Language", "Personas", "Share %", "Buy %", "Maybe %",
+        "No %"], language_rows)}
+<h3>Top city-tier x language cells by buy %</h3>
+<p>Cells under 50 personas are not ranked.</p>
+{table(["City tier", "Language", "Personas", "Buy %", "Maybe %",
+        "No %"], cell_rows)}
+<p>Honest note: {e(report['language_slice_note'])}</p></div>
 
 <div class="card"><h2>6. Top objections</h2>{banner}
 {table(["Objection", "Personas", "% of non-buyers", "What to do"],

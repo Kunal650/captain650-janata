@@ -32,8 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 11 entries at v1.2.0 (9 at v1.1.0, 7 at
-v1.0.0), roster hash
+Expect `"ok": true`, 13 entries at v1.3.0 (11 at v1.2.0, 9 at
+v1.1.0, 7 at v1.0.0), roster hash
 matching the ledger. Now tamper: edit any number in
 `data/ledger.jsonl` and run verify again — it must fail. (Undo your
 edit afterwards.)
@@ -65,6 +65,24 @@ Expect offer B (₹249) to win on demand, 26.7% vs 24.93% buy
 — recorded in the ledger. Note B loses the revenue proxy; the
 compare reports both, because the trade-off is the decision.
 
+## 3d. The language slice adds up (v1.3.0)
+
+```bash
+python3 -m janata650 demo
+```
+
+In the output, `by_language` must cover all 10 languages, its
+personas must sum to exactly 10,000, and its buy/maybe/no counts
+must sum to the headline `demand` counts. `top_tier_language_cells`
+lists the strongest city-tier × language cells (none under 50
+personas). The slice keys are excluded from `result_hash` by
+design, so the demo hash above is unchanged since v1.0.0 — the
+slices are recomputable from seed + offer, which is what you just
+did. Note the `language_slice_note`: language is not a scoring
+input, so slice differences reflect mohalla mix, not causation.
+The Hinglish buyer FAQ ([FAQ_HINGLISH.md](FAQ_HINGLISH.md)) states
+the same limits in plain language.
+
 ## 4. Revenue really starts at zero
 
 ```bash
@@ -85,9 +103,11 @@ python3 -m unittest discover -s tests -v
 Covers determinism, the exact 10,000 count, scoring bounds, price
 curve sanity, ledger tamper detection, quote determinism, order
 privacy (no raw customer name stored), dashboard generation, A/B
-compare determinism/winner/tie logic, and the free-scan/paid-report
+compare determinism/winner/tie logic, the free-scan/paid-report
 issue templates (required fields, honest-scope checkbox, public-
-issue warning, no workflows).
+issue warning, no workflows), language-slice sums/shape with
+pre-v1.3.0 hashes pinned, and the Hinglish FAQ + README Hindi
+summary.
 
 ## What this audit does NOT prove
 

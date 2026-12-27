@@ -42,6 +42,14 @@ def build_dashboard(seed: int = 650,
     curve = "".join(
         f"<tr><td>₹{c['price_inr']:,.0f}</td><td>{c['buy_pct']}%</td></tr>"
         for c in sim["willingness_to_pay_curve"])
+    language_rows = "".join(
+        f"<tr><td>{html.escape(language)}</td>"
+        f"<td>{v['personas']:,}</td><td>{v['buy_pct']}%</td>"
+        f"<td>{v['maybe_pct']}%</td><td>{v['no_pct']}%</td></tr>"
+        for language, v in sorted(
+            sim["by_language"].items(),
+            key=lambda kv: -kv[1]["buy_pct"]))
+    top_cell = sim["top_tier_language_cells"][0]
     objections = "".join(
         f"<tr><td>{html.escape(o['objection'])}</td>"
         f"<td>{o['personas']:,}</td></tr>"
@@ -88,6 +96,14 @@ No {d['no_pct']}%</p>
 <p>Result hash: <code>{sim['result_hash']}</code></p>
 <h3>Willingness-to-pay curve</h3>
 <table><tr><th>Price</th><th>Buy %</th></tr>{curve}</table>
+<h3>Demand by preferred language (v1.3.0)</h3>
+<table><tr><th>Language</th><th>Personas</th><th>Buy %</th>
+<th>Maybe %</th><th>No %</th></tr>{language_rows}</table>
+<p>Strongest city-tier x language cell:
+<strong>{html.escape(top_cell['city_tier'])} /
+{html.escape(top_cell['language'])}</strong> —
+{top_cell['buy_pct']}% buy ({top_cell['personas']:,} personas).
+{html.escape(sim['language_slice_note'])}</p>
 <h3>Top objections</h3>
 <table><tr><th>Objection</th><th>Personas</th></tr>{objections}</table>
 </div>
@@ -120,6 +136,10 @@ wins/losses, the price/demand trade-off, and objection differences:
 b.json</code>. Example: the millet snack at ₹249 beats ₹299 on
 demand (26.7% vs 24.93% buy) but loses the revenue proxy — which
 matters depends on your margins. That judgement is the paid part.</p>
+<p>Hinglish me samjho: <a href="FAQ_HINGLISH.md">buyer FAQ
+(Hinglish)</a> — Janata kya hai, kya nahi hai, price kitna hai,
+free scan aur order kaise hota hai, privacy ka sach. Plain
+language, no sales talk.</p>
 <p>How to check us against your own real data (rank order, not
 absolute %), and the public calibration log — currently
 <strong>zero entries</strong>, because empty is the truth:

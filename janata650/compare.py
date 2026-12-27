@@ -24,6 +24,12 @@ from .personas import canonical, sha256_text
 from .simulate import run_simulation, score_persona, validate_offer, \
     verdict_for
 
+# v1.3.0 additive derived slice, excluded from compare_hash so
+# compare hashes published since v1.2.0 stay byte-identical.
+# Recomputable from seed + both offers; tests assert it sums to
+# the hashed totals.
+HASH_EXCLUDED_KEYS = ("by_language", "language_wins")
+
 WINNER_RULE = (
     "higher buy_pct wins; tie-break higher mean_score; "
     "tie-break higher maybe_pct; otherwise tie")
@@ -82,6 +88,26 @@ def compare_offers(roster: list, offer_a_raw: dict,
             "buy_pct_b": pct_b,
             "margin_pp_b_minus_a": round(pct_b - pct_a, 2),
             "winner": seg_winner,
+        }
+
+    # Per-language wins/losses (v1.3.0 additive slice). Language
+    # is not a scoring input; see simulate.language_slice_note.
+    by_language = {}
+    language_wins = {"a": 0, "b": 0, "tie": 0}
+    for language in sorted(result_a["by_language"]):
+        la = result_a["by_language"][language]
+        lb = result_b["by_language"][language]
+        lang_winner = "a" if la["buy_pct"] > lb["buy_pct"] else \
+            "b" if lb["buy_pct"] > la["buy_pct"] else "tie"
+        language_wins[lang_winner] += 1
+        by_language[language] = {
+            "personas": la["personas"],
+            "share_pct": la["share_pct"],
+            "buy_pct_a": la["buy_pct"],
+            "buy_pct_b": lb["buy_pct"],
+            "margin_pp_b_minus_a": round(
+                lb["buy_pct"] - la["buy_pct"], 2),
+            "winner": lang_winner,
         }
 
     # Objection differences (non-buyer counts, B minus A).
@@ -162,6 +188,8 @@ def compare_offers(roster: list, offer_a_raw: dict,
         },
         "segment_wins": seg_wins,
         "by_segment": segments,
+        "language_wins": language_wins,
+        "by_language": by_language,
         "price_demand_tradeoff": tradeoff,
         "objection_differences": objection_differences,
         "honest_scope": (
@@ -170,5 +198,6 @@ def compare_offers(roster: list, offer_a_raw: dict,
             "winner with real customers before major spend."),
     }
     result["compare_hash"] = sha256_text(canonical(
-        {k: v for k, v in result.items() if k != "compare_hash"}))
+        {k: v for k, v in result.items()
+         if k != "compare_hash" and k not in HASH_EXCLUDED_KEYS}))
     return result

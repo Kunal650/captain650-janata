@@ -16,6 +16,19 @@ PRICE_MULTIPLIERS = [0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0]
 VERDICT_LAUNCH_BUY_PCT = 35.0
 VERDICT_TEST_PRICE_BUY_PCT = 20.0
 
+# v1.3.0 additive derived slices. These keys are EXCLUDED from
+# result_hash (see run_simulation) so every result hash published
+# since v1.0.0 stays byte-identical. The slices are pure
+# re-aggregations of the same 10,000 votes: anyone can recompute
+# them from seed + offer, and tests assert they sum to the totals
+# that ARE covered by the hash.
+HASH_EXCLUDED_KEYS = ("by_language", "top_tier_language_cells",
+                      "language_slice_note")
+# Tier x language cells smaller than this are not ranked, so a
+# handful of personas cannot top the table by luck.
+MIN_CELL_PERSONAS = 50
+TOP_CELLS = 10
+
 
 def validate_offer(offer: dict) -> dict:
     """Validate and normalise an offer dict. Raises ValueError."""
@@ -157,6 +170,8 @@ def run_simulation(roster: list, offer_raw: dict) -> dict:
     seg = defaultdict(Counter)
     moh = defaultdict(Counter)
     tier = defaultdict(Counter)
+    lang = defaultdict(Counter)
+    tier_lang = defaultdict(Counter)
     score_total = 0.0
     for p in roster:
         score, comps = score_persona(p, offer)
@@ -166,6 +181,8 @@ def run_simulation(roster: list, offer_raw: dict) -> dict:
         seg[p["segment"]][vote] += 1
         moh[p["mohalla_id"]][vote] += 1
         tier[p["city_tier"]][vote] += 1
+        lang[p["language"]][vote] += 1
+        tier_lang[(p["city_tier"], p["language"])][vote] += 1
         if vote != "buy":
             objections[primary_objection(p, offer, comps)] += 1
 
@@ -198,6 +215,43 @@ def run_simulation(roster: list, offer_raw: dict) -> dict:
         curve.append({"price_inr": price, "multiplier": mult,
                       "buy_pct": pct(buys)})
 
+    def slice_breakdown(groups):
+        """Like breakdown(), plus raw counts and share of all
+        personas, so slices can be summed and checked."""
+        out = {}
+        for key in sorted(groups, key=str):
+            c = groups[key]
+            total = sum(c.values())
+            out[str(key)] = {
+                "personas": total,
+                "share_pct": pct(total),
+                "buy": c["buy"], "maybe": c["maybe"], "no": c["no"],
+                "buy_pct": round(100.0 * c["buy"] / total, 2),
+                "maybe_pct": round(100.0 * c["maybe"] / total, 2),
+                "no_pct": round(100.0 * c["no"] / total, 2),
+            }
+        return out
+
+    by_language = slice_breakdown(lang)
+    cells = []
+    for (city_tier, language), c in tier_lang.items():
+        total = sum(c.values())
+        if total < MIN_CELL_PERSONAS:
+            continue
+        cells.append({
+            "city_tier": city_tier,
+            "language": language,
+            "personas": total,
+            "buy": c["buy"], "maybe": c["maybe"], "no": c["no"],
+            "buy_pct": round(100.0 * c["buy"] / total, 2),
+            "maybe_pct": round(100.0 * c["maybe"] / total, 2),
+            "no_pct": round(100.0 * c["no"] / total, 2),
+        })
+    # Rank by buy %, then cell size, then names: fully deterministic.
+    cells.sort(key=lambda c: (-c["buy_pct"], -c["personas"],
+                              c["city_tier"], c["language"]))
+    top_cells = cells[:TOP_CELLS]
+
     result = {
         "offer": offer,
         "offer_hash": offer_hash(offer),
@@ -217,6 +271,17 @@ def run_simulation(roster: list, offer_raw: dict) -> dict:
         "best_segments": [{"segment": k, **v} for k, v in ranked[:5]],
         "worst_segments": [{"segment": k, **v} for k, v in ranked[-5:]],
         "by_city_tier": breakdown(tier),
+        "by_language": by_language,
+        "top_tier_language_cells": top_cells,
+        "language_slice_note": (
+            "Language is not a scoring input. Language and "
+            "tier x language slices re-aggregate the same votes; "
+            "differences reflect the mohalla mix (city tier, "
+            "income, channel) correlated with each language in "
+            "the roster, not a claim that a language causes "
+            "demand. Use slices to decide where to pilot and "
+            "which language to write copy in first — then "
+            "validate with real customers."),
         "by_mohalla_buy_pct": {
             k: v["buy_pct"] for k, v in breakdown(moh).items()},
         "captain650_verdict": captain_verdict(pct(votes["buy"]),
@@ -226,6 +291,11 @@ def run_simulation(roster: list, offer_raw: dict) -> dict:
             "not LLMs. Directional pre-test only; validate with real "
             "customers before major spend."),
     }
+    # Hash covers the core result exactly as published since
+    # v1.0.0. HASH_EXCLUDED_KEYS are v1.3.0 derived slices,
+    # excluded so old hashes stay stable; recompute them from
+    # seed + offer to audit (docs/AUDIT.md).
     result["result_hash"] = sha256_text(canonical(
-        {k: v for k, v in result.items() if k != "result_hash"}))
+        {k: v for k, v in result.items()
+         if k != "result_hash" and k not in HASH_EXCLUDED_KEYS}))
     return result

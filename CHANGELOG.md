@@ -3,6 +3,51 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.3.0 — India-language depth
+
+- Language slice in simulation output: every `test`/`demo` result
+  now carries additive `by_language` (buy/maybe/no counts and %,
+  share of the 10,000, for all 10 preferred languages) and
+  `top_tier_language_cells` (top 10 city-tier × language cells by
+  buy %; cells under 50 personas are not ranked), plus a
+  `language_slice_note`. `compare` gains additive `by_language`
+  (buy % A/B, margin, winner per language) and `language_wins`.
+  The sample report (section 5) and dashboard show the same
+  tables. Honest caveat stated in every rendering: language is
+  **not** a scoring input — slices re-aggregate the same votes,
+  and differences reflect the mohalla mix (city tier, income,
+  channel) correlated with each language, not a claim that a
+  language causes demand. Demo headline (millet snack ₹299):
+  hindi 29.56% buy (1,238 personas) and gujarati 29.29% lead,
+  bengali 20.46% trails; strongest cell metro/punjabi 44.95%
+  buy (109 personas).
+- Hash stability, by construction: the new slice keys are
+  excluded from `result_hash`/`compare_hash`
+  (`HASH_EXCLUDED_KEYS` in `simulate.py`/`compare.py`), so every
+  hash published since v1.0.0 is byte-identical — demo result
+  hash `e3843f05…33334`, compare hash `2c1c86de…722`, sample
+  result hash `e6395eee…edfd`. Tests pin all three. Slices are
+  recomputable from seed + offer and asserted to sum to the
+  hashed totals (10,000 personas, buy/maybe/no counts).
+- Hinglish buyer FAQ: `docs/FAQ_HINGLISH.md` — plain Roman-script
+  Hinglish covering what Janata is/isn't, prices, free scan, how
+  to order, privacy (public issues), the language slice, and how
+  to verify us. Linked from README, dashboard, and
+  `docs/FREE_SCAN.md`. README also gains a compact Hindi
+  (Devanagari) summary block at the top; README stays primarily
+  English.
+- Sample report regenerated with the language section; fictional
+  labelling intact in every section. Result hash unchanged; new
+  report hash
+  `e4034a5a773d97b4da10e7de35174d79d8bf64eea89979944a075dbadb6e0ffc`
+  recorded in the ledger.
+- Ledger: sample-report and v1.3.0 release entries appended
+  (13 entries total). Revenue still exactly ₹0 / $0.
+- Tests: 43/43 (language-slice sums/shape/determinism, pinned
+  pre-v1.3.0 hashes, sample language section, FAQ presence and
+  links, README Hindi block).
+- No scoring, threshold, persona, roster, or pricing changes.
+
 ## v1.2.0 — free-to-paid funnel
 
 - A/B compare command (`janata650/compare.py`,

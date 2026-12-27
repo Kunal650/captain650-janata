@@ -7,16 +7,18 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from janata650.compare import compare_offers
-from janata650.dashboard import build_dashboard
+from janata650.dashboard import DEMO_OFFER, build_dashboard
 from janata650.earning import (catalogue, quote, record_order,
                                revenue_summary)
 from janata650.ledger import (append_entry, make_entry, read_ledger,
                               verify_chain, GENESIS_PREV)
-from janata650.personas import generate_roster, roster_hash
+from janata650.personas import (LANGUAGES, generate_roster,
+                               roster_hash)
 from janata650.report import (FICTIONAL_LABEL, build_sample_report,
                               price_recommendation, render_html,
                               render_markdown)
-from janata650.simulate import (run_simulation, score_persona,
+from janata650.simulate import (MIN_CELL_PERSONAS,
+                                run_simulation, score_persona,
                                 validate_offer)
 
 OFFER = {"product_name": "Test Snack", "category": "food_beverage",
@@ -301,6 +303,124 @@ class CompareTests(unittest.TestCase):
                       t["revenue_proxy_note"])
         self.assertIn("higher buy_pct wins", r["winner_rule"])
         self.assertIn("Directional pre-test", r["honest_scope"])
+
+
+class LanguageSliceTests(unittest.TestCase):
+    """v1.3.0: language slices are additive derived breakdowns;
+    every hash published before v1.3.0 must stay identical."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.result = run_simulation(cls.roster, DEMO_OFFER)
+
+    def test_language_slice_sums_to_totals(self):
+        by_lang = self.result["by_language"]
+        self.assertEqual(set(by_lang), set(LANGUAGES))
+        self.assertEqual(sum(v["personas"] for v in by_lang.values()),
+                         10000)
+        d = self.result["demand"]
+        for vote in ("buy", "maybe", "no"):
+            self.assertEqual(
+                sum(v[vote] for v in by_lang.values()), d[vote])
+        self.assertAlmostEqual(
+            sum(v["share_pct"] for v in by_lang.values()), 100.0,
+            places=1)
+        for v in by_lang.values():
+            self.assertEqual(v["buy"] + v["maybe"] + v["no"],
+                             v["personas"])
+            self.assertAlmostEqual(
+                v["buy_pct"] + v["maybe_pct"] + v["no_pct"], 100.0,
+                places=1)
+
+    def test_top_tier_language_cells_shape(self):
+        cells = self.result["top_tier_language_cells"]
+        self.assertTrue(0 < len(cells) <= 10)
+        pcts = [c["buy_pct"] for c in cells]
+        self.assertEqual(pcts, sorted(pcts, reverse=True))
+        for c in cells:
+            self.assertGreaterEqual(c["personas"], MIN_CELL_PERSONAS)
+            self.assertIn(c["language"], LANGUAGES)
+            self.assertEqual(c["buy"] + c["maybe"] + c["no"],
+                             c["personas"])
+
+    def test_language_slice_deterministic_and_honest(self):
+        again = run_simulation(self.roster, DEMO_OFFER)
+        self.assertEqual(again["by_language"],
+                         self.result["by_language"])
+        self.assertEqual(again["top_tier_language_cells"],
+                         self.result["top_tier_language_cells"])
+        # Language is not a scoring input; the output must say so.
+        self.assertIn("not a scoring input",
+                      self.result["language_slice_note"])
+
+    def test_pre_v130_hashes_unchanged(self):
+        # Demo result hash recorded in the ledger at v1.0.0.
+        self.assertEqual(
+            self.result["result_hash"],
+            "e3843f058e6633d2f00a010042b1832837b8d191afb6ab7ab4"
+            "cab303d3433334")
+        # Compare hash recorded in the ledger at v1.2.0.
+        offer_b = dict(DEMO_OFFER, price_inr=249)
+        cmp_result = compare_offers(self.roster, DEMO_OFFER, offer_b)
+        self.assertEqual(
+            cmp_result["compare_hash"],
+            "2c1c86de67cbed2a8fd168f527536321584066ad292f17b27ce"
+            "2529a1ca79722")
+        # Compare language slice sums and wins add up.
+        self.assertEqual(
+            sum(v["personas"]
+                for v in cmp_result["by_language"].values()), 10000)
+        wins = cmp_result["language_wins"]
+        self.assertEqual(wins["a"] + wins["b"] + wins["tie"],
+                         len(LANGUAGES))
+
+    def test_sample_report_has_language_section(self):
+        report = build_sample_report(650)
+        self.assertEqual(
+            sum(v["personas"]
+                for v in report["by_language"].values()), 10000)
+        self.assertTrue(report["top_tier_language_cells"])
+        markdown = render_markdown(report)
+        self.assertIn("By preferred language", markdown)
+        self.assertIn("city-tier x language", markdown)
+        self.assertIn("not a scoring input", markdown)
+        html_doc = render_html(report)
+        self.assertIn("By preferred language", html_doc)
+        # Fictional labelling intact with the new section.
+        self.assertGreaterEqual(markdown.count(FICTIONAL_LABEL), 9)
+
+
+class FaqTests(unittest.TestCase):
+    ROOT = os.path.join(os.path.dirname(__file__), "..")
+
+    def _read(self, *parts):
+        with open(os.path.join(self.ROOT, *parts),
+                  encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_hinglish_faq_covers_buyer_questions(self):
+        faq = self._read("docs", "FAQ_HINGLISH.md")
+        for needle in ("Janata hai kya", "kya NAHI hai", "₹2,999",
+                       "₹9,999", "Free Demo Scan", "PUBLIC",
+                       "real customers nahi", "₹0",
+                       "language", "verify"):
+            self.assertIn(needle, faq)
+
+    def test_faq_linked_from_readme_dashboard_free_scan(self):
+        self.assertIn("FAQ_HINGLISH.md", self._read("README.md"))
+        self.assertIn("FAQ_HINGLISH.md",
+                      self._read("docs", "FREE_SCAN.md"))
+        dashboard = build_dashboard(
+            650, ledger_path="/nonexistent/x.jsonl")
+        self.assertIn("FAQ_HINGLISH.md", dashboard)
+        self.assertIn("Demand by preferred language", dashboard)
+
+    def test_readme_hindi_summary_block(self):
+        readme = self._read("README.md")
+        self.assertIn("हिंदी में सारांश", readme)
+        self.assertIn("Captain650", readme)
+
 
 
 class IssueTemplateTests(unittest.TestCase):

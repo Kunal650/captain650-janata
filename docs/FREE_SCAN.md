@@ -4,6 +4,9 @@ The open-source core is free forever. The funnel exists so a founder
 can check the numbers themselves first, then pay only for
 done-for-you variant testing, interpretation, and judgement.
 
+Hinglish me samjho — price, free scan, order, privacy, sab seedha
+jawab: [FAQ_HINGLISH.md](FAQ_HINGLISH.md).
+
 ## Step 1 — Free Demo Scan (₹0 / $0)
 
 Two ways, same engine, same numbers:
@@ -20,7 +23,7 @@ Two ways, same engine, same numbers:
   so paid work goes first.
 
 Free includes: **1 offer**, demand %, top objections, verdict,
-result hash. Free does not include: variant/A/B compares, the
+language-wise demand slice, result hash. Free does not include: variant/A/B compares, the
 willingness-to-pay write-up, segment targeting plan, objection
 copy angles, or a written report. That gap is deliberate and is
 exactly what the paid packs sell — no dark patterns, the free
