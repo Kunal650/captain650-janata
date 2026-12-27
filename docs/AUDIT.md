@@ -32,7 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 18 entries at v1.6.0 (16 at v1.5.0, 15 at
+Expect `"ok": true`, 20 entries at v1.7.0 (18 at v1.6.0, 16 at
+v1.5.0, 15 at
 v1.4.0, 13 at
 v1.3.0, 11 at v1.2.0, 9 at v1.1.0, 7 at v1.0.0), roster hash
 matching the ledger. Now tamper: edit any number in
@@ -172,7 +173,8 @@ curve sanity, ledger tamper detection, quote determinism, order
 privacy (no raw customer name stored), dashboard generation, A/B
 compare determinism/winner/tie logic, the free-scan/paid-report
 issue templates (required fields, honest-scope checkbox, public-
-issue warning, no workflows), language-slice sums/shape with
+issue warning; CI itself runs on GitHub via
+`.github/workflows/ci.yml`), language-slice sums/shape with
 pre-v1.3.0 hashes pinned, the Hinglish FAQ + README Hindi
 summary, the intake pipeline (validation errors, determinism,
 identity privacy, pack upsell logic, runbook/SLA presence), and
@@ -180,6 +182,16 @@ benchmark shape/honest scope, export determinism with every
 aggregate table summing to 10,000, and the variant explorer
 (generation families, supported-claim rules, both rankings,
 pinned explore hash, claim warning).
+
+## 6. Launch claims match reality (v1.7.0)
+
+Open [LAUNCH_STATUS.md](LAUNCH_STATUS.md) and check each claim:
+dashboard live at <https://kunal650.github.io/captain650-janata/>,
+CI running on GitHub (Actions tab — read the latest run yourself;
+no green claim is made here), launch announcement issue #1,
+free-scan intake open — and the not-yet list: no customers,
+revenue ₹0 / $0, calibration log empty, Product Hunt planned
+9 January 2027, not done.
 
 ## What this audit does NOT prove
 

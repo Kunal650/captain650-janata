@@ -3,6 +3,13 @@
 Goal of the first 90 days: first real paying customers, earned in
 public, with revenue recorded from zero. No fake traction.
 
+> Status (v1.7.0): the repo and dashboard are published — dashboard
+> live at <https://kunal650.github.io/captain650-janata/>, CI runs
+> on GitHub, launch announcement is issue #1, and free-scan intake
+> is open. No customers yet; revenue ₹0. Product Hunt is planned
+> for Saturday 9 January 2027. Live-vs-not-yet truth, with
+> verification steps: [LAUNCH_STATUS.md](LAUNCH_STATUS.md).
+
 ## Days 0–30: prove it in public
 
 - Publish the repo + dashboard; pin the audit guide

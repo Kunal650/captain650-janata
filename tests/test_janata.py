@@ -466,9 +466,22 @@ class IssueTemplateTests(unittest.TestCase):
         self.assertIn("launch_pack", text)
         self.assertIn("off-issue", text)
 
-    def test_no_workflows_directory(self):
-        self.assertFalse(os.path.exists(
-            os.path.join(self.ROOT, ".github", "workflows")))
+    def test_ci_workflow_if_present(self):
+        # CI legitimately exists on GitHub (added via the web UI in
+        # commit 3166ffb); it may be absent from a local tree because
+        # the app cannot push workflow files. Either way is fine —
+        # but if the workflows directory is present (as it is in a
+        # GitHub checkout, where CI itself runs), ci.yml must exist
+        # and must run the test suite plus ledger verification.
+        workflows = os.path.join(self.ROOT, ".github", "workflows")
+        if not os.path.isdir(workflows):
+            return
+        ci_path = os.path.join(workflows, "ci.yml")
+        self.assertTrue(os.path.isfile(ci_path))
+        with open(ci_path, encoding="utf-8") as fh:
+            ci = fh.read()
+        self.assertIn("unittest discover", ci)
+        self.assertIn("janata650 verify", ci)
 
 
 class IntakeTests(unittest.TestCase):
@@ -906,6 +919,70 @@ class ExploreTests(unittest.TestCase):
         self.assertIn("janata650 explore", dashboard)
         self.assertIn(self.result["explore_hash"], dashboard)
         self.assertIn("fraud, not marketing", dashboard)
+
+
+class LaunchStatusTests(unittest.TestCase):
+    """v1.7.0 truth update: Pages/CI/launch claims match reality."""
+    ROOT = os.path.join(os.path.dirname(__file__), "..")
+
+    def _read(self, *parts):
+        with open(os.path.join(self.ROOT, *parts),
+                  encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_launch_status_page_honesty(self):
+        doc = self._read("docs", "LAUNCH_STATUS.md")
+        self.assertIn(
+            "https://kunal650.github.io/captain650-janata/", doc)
+        self.assertIn(".github/workflows/ci.yml", doc)
+        self.assertIn("issues/1", doc)
+        self.assertIn("free-scan.yml", doc)
+        # Not-yet list stays plainly stated.
+        for phrase in ("No customers yet", "₹0", "zero entries",
+                       "9 January 2027", "not done"):
+            self.assertIn(phrase, doc)
+        # CI phrasing never claims an unverified green result.
+        self.assertIn("does not claim a green", doc)
+
+    def test_readme_live_status(self):
+        readme = self._read("README.md")
+        self.assertIn("kunal650.github.io/captain650-janata", readme)
+        self.assertIn("workflows/ci.yml", readme)
+        self.assertIn("LAUNCH_STATUS.md", readme)
+        self.assertIn("issue #1", readme)
+        self.assertNotIn("once repository permissions allow", readme)
+        self.assertNotIn("intake forms only — no workflows", readme)
+
+    def test_dashboard_live_status_section(self):
+        dashboard = build_dashboard()
+        self.assertIn("Live now (v1.7.0 truth update)", dashboard)
+        self.assertIn("kunal650.github.io/captain650-janata",
+                      dashboard)
+        self.assertIn(".github/workflows/ci.yml", dashboard)
+        self.assertIn("issue #1", dashboard)
+        self.assertIn("LAUNCH_STATUS.md", dashboard)
+        self.assertIn("no customers yet", dashboard)
+        self.assertIn("9 January 2027", dashboard)
+        # Still self-contained: no external asset URLs.
+        self.assertNotIn("https://", dashboard)
+        self.assertNotIn("http://", dashboard)
+
+    def test_version_and_ci_workflow_consistency(self):
+        import janata650
+        self.assertEqual(janata650.__version__, "1.7.0")
+        # CI exists on GitHub (commit 3166ffb, added via the web
+        # UI). A local tree may lack the file because the app cannot
+        # push workflow files; a GitHub checkout (where CI runs)
+        # has it. Absence locally is acceptable, but if ci.yml is
+        # present it must run tests + ledger verification — the
+        # docs' CI claim must match the file.
+        ci_path = os.path.join(
+            self.ROOT, ".github", "workflows", "ci.yml")
+        if os.path.isfile(ci_path):
+            with open(ci_path, encoding="utf-8") as fh:
+                ci = fh.read()
+            self.assertIn("unittest discover", ci)
+            self.assertIn("janata650 verify", ci)
 
 
 if __name__ == "__main__":

@@ -84,6 +84,15 @@ rules, and the code enforces as many of them as code can.
   product — adding one you cannot honour is fraud, not marketing.
   Recorded runs append an `explore` ledger entry (hashes + best
   variant, no private data).
+- **Launch status** (v1.7.0): [docs/LAUNCH_STATUS.md](docs/LAUNCH_STATUS.md)
+  states plainly what is live (public repo, GitHub Pages dashboard
+  at <https://kunal650.github.io/captain650-janata/>, CI running on
+  GitHub via `.github/workflows/ci.yml` — tests + ledger verify on
+  push/PR, latest result in the Actions tab, no unverified green
+  claim — launch announcement issue #1, free-scan intake open) and
+  what is not (no customers yet, revenue exactly ₹0 / $0,
+  calibration log empty, Product Hunt planned 9 January 2027, not
+  done), with a verification step for every claim.
 - **Calibration**: [docs/CALIBRATION.md](docs/CALIBRATION.md) holds
   the public calibration log — currently **zero entries**, no
   invented accuracy — and the rules that persona weights change

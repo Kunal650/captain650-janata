@@ -3,6 +3,51 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.7.0 — truth update + launch-week readiness
+
+- Every Pages/CI/launch statement now matches reality: dashboard
+  live on GitHub Pages at
+  <https://kunal650.github.io/captain650-janata/> (built from
+  `docs/` on `main`), CI present on GitHub
+  (`.github/workflows/ci.yml`: test suite + ledger verification on
+  push and pull request — phrased carefully, latest result lives in
+  the Actions tab, no unverified green claim), launch announcement
+  issue #1 linked, free-scan intake open. The stale roadmap line
+  "CI workflow file once repository permissions allow" is gone.
+  The workflow file itself lives on GitHub only and is not
+  duplicated in the local tree.
+- New `docs/LAUNCH_STATUS.md`: public status page — what is live
+  (repo, Pages dashboard, CI on GitHub, issue #1, free-scan intake,
+  orderable paid packs, ledger) and what is not (no customers yet,
+  revenue exactly ₹0 / $0, calibration log empty, Product Hunt
+  planned Saturday 9 January 2027 and not done, no hosted demo
+  form, outreach is drafts not sends), each claim with its
+  verification step.
+- Dashboard gains a "Live now (v1.7.0 truth update)" card (Pages
+  address, CI on GitHub, issue #1, free-scan intake, not-yet list,
+  link to LAUNCH_STATUS.md) and stays self-contained — no external
+  asset URLs. README gains a Live now section; TRANSPARENCY,
+  AUDIT (20 entries, new step 6), and LAUNCH updated to match.
+- Ledger: v1.7.0 release entry appended, plus a `ci_test_fix`
+  entry (20 entries total). Revenue still exactly ₹0 / $0.
+- Tests: 70/70 (launch-status honesty, README live status,
+  dashboard live-status section + self-containment, version +
+  CI workflow consistency).
+- CI test fix: CI run #1 (commit `3166ffb`, `ci.yml` added via
+  the GitHub web UI) failed 1 of 66 tests —
+  `test_no_workflows_directory` asserted `.github/workflows`
+  must not exist, which became false the moment CI legitimately
+  existed on GitHub (it only passed locally because the file is
+  absent from the local tree). The test now accepts local
+  absence (the app cannot push workflow files) and, when the
+  directory is present as in a GitHub checkout, requires
+  `ci.yml` to run `unittest discover` + `janata650 verify`.
+  The v1.7.0 version test was aligned the same way. Verified by
+  simulating CI locally with the exact GitHub `ci.yml` content,
+  then removing it again so it stays out of the push manifest.
+- No scoring, threshold, persona, roster, or pricing changes;
+  all existing hashes unchanged.
+
 ## v1.6.0 — what-if variant explorer
 
 - Explore command (`janata650/explore.py`,

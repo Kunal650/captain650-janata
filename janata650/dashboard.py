@@ -286,6 +286,29 @@ revenue moves off zero in the open.</li>
 sent automatically, ever.</p>
 </div>
 
+<div class="card"><h2>Live now (v1.7.0 truth update)</h2>
+<p>This dashboard is live on GitHub Pages at
+<strong>kunal650.github.io/captain650-janata</strong> (built from
+the <code>docs/</code> folder on <code>main</code> — regenerate it
+locally with <code>python3 -m janata650 dashboard</code> and
+compare).</p>
+<p>CI runs on GitHub: <code>.github/workflows/ci.yml</code>
+executes the test suite plus ledger verification on push and pull
+request. See the Actions tab at
+<strong>github.com/Kunal650/captain650-janata/actions</strong> for
+the latest run's actual result — we do not claim a green badge we
+have not verified.</p>
+<p>Launch announcement: <strong>issue #1</strong> on the repository
+(free demo scans open). Free-scan intake is open via the Free Demo
+Scan issue template — public issue, never post anything private;
+the CLI is private and paid reports can stay private.</p>
+<p>Not yet, said plainly: <strong>no customers yet, revenue
+exactly ₹0 / $0, calibration log empty</strong>, Product Hunt
+launch planned for Saturday 9 January 2027 (not done). Full
+live-vs-not-yet status with a verification step for every claim:
+<a href="LAUNCH_STATUS.md">docs/LAUNCH_STATUS.md</a>.</p>
+</div>
+
 <div class="card"><h2>Transparency ledger</h2>
 <p>Entries: {chain['entries']} · Chain valid: {chain['ok']} ·
 Head hash: <code>{chain.get('head_hash', 'n/a')}</code></p>
