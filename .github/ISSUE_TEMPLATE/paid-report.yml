@@ -1,0 +1,118 @@
+name: "Paid Report (Janata Test / Launch Pack / Retainer)"
+description: "Order a done-for-you report. Public issue - post offer details only; payment and private details are arranged off-issue."
+title: "[Paid Report] "
+labels: ["paid-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Paid report - read this first
+        - **This issue is PUBLIC.** Post only offer details you are
+          comfortable sharing. Do NOT post phone numbers, payment
+          details, passwords, or anything private. Payment is
+          arranged directly, off-issue - there is no checkout here,
+          and anyone asking you to pay via a link in an issue comment
+          is not us.
+        - Paid reports can be delivered privately, and your identity
+          is stored only as a hash in the public order book.
+        - Personas are deterministic, rule-based synthetic archetypes -
+          not real customers and not LLMs. Directional pre-test only;
+          no accuracy or sales claim is made, paid or free.
+        - Packs: Janata Test ₹2,999/$79 (48h, up to 3 variants),
+          Launch Pack ₹9,999/$249 (4 days, up to 10 variants,
+          A/B compares included), Scale Retainer ₹24,999/mo/$599/mo.
+          Details: docs/FREE_SCAN.md and docs/EARNING.md.
+  - type: dropdown
+    id: pack
+    attributes:
+      label: "Pack"
+      options:
+        - "janata_test (₹2,999 / $79, 48 hours)"
+        - "launch_pack (₹9,999 / $249, 4 days)"
+        - "scale_retainer (₹24,999/mo / $599/mo)"
+    validations:
+      required: true
+  - type: dropdown
+    id: currency
+    attributes:
+      label: "Currency"
+      options:
+        - INR
+        - USD
+    validations:
+      required: true
+  - type: input
+    id: product_name
+    attributes:
+      label: "Product name"
+      placeholder: "Masala Millet Snack Bar (pack of 6)"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Category"
+      options:
+        - food_beverage
+        - beauty_personal_care
+        - fashion
+        - electronics
+        - home_kitchen
+        - education
+        - fintech
+        - travel
+        - fitness
+        - kids_family
+    validations:
+      required: true
+  - type: input
+    id: price_inr
+    attributes:
+      label: "Price (INR)"
+      description: "Main selling price in rupees, numbers only. Variants go in the next field."
+      placeholder: "299"
+    validations:
+      required: true
+  - type: textarea
+    id: variants
+    attributes:
+      label: "Variants to compare (prices / channels / claims)"
+      description: "List each variant you want A/B compared, e.g. ₹249 vs ₹299, quick_commerce vs local_store. Janata Test: up to 3. Launch Pack: up to 10."
+      placeholder: "A: ₹299 quick_commerce. B: ₹249 quick_commerce. C: ₹299 local_store."
+    validations:
+      required: false
+  - type: dropdown
+    id: channel
+    attributes:
+      label: "Main sales channel"
+      options:
+        - online_marketplace
+        - quick_commerce
+        - local_store
+        - brand_website
+        - social_commerce
+        - wholesale_market
+    validations:
+      required: true
+  - type: input
+    id: claims
+    attributes:
+      label: "Claims / trust signals (comma-separated)"
+      description: "Use any of: cod, free_delivery, warranty, easy_returns, made_in_india, natural_ingredients, discount, emi, quality_certified, local_language_support, friend_recommendation, trial_pack"
+      placeholder: "cod, free_delivery, discount"
+    validations:
+      required: false
+  - type: input
+    id: target_segment
+    attributes:
+      label: "Target segment (optional)"
+      placeholder: "young_parent"
+    validations:
+      required: false
+  - type: checkboxes
+    id: honest_scope
+    attributes:
+      label: "Honest-scope acknowledgement"
+      options:
+        - label: "I understand this is a directional pre-test from synthetic personas, not real customer research or a sales prediction, that this issue is public, and that payment is arranged off-issue (no payment links in comments)."
+          required: true

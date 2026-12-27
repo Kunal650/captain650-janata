@@ -3,6 +3,41 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.2.0 — free-to-paid funnel
+
+- A/B compare command (`janata650/compare.py`,
+  `python3 -m janata650 compare --offer-a X.json --offer-b Y.json`):
+  both offers scored by the same published rules on the same 10,000
+  personas; winner by stated rule (buy %, then mean score, then
+  maybe %, else honest tie) with margin, per-segment wins/losses,
+  price/demand trade-off (revenue proxy labelled not-a-forecast),
+  objection differences, deterministic compare hash. This is the
+  core of the Launch Pack upsell. Example recorded in the ledger:
+  millet snack ₹299 vs ₹249 — B wins demand 26.7% vs 24.93%
+  (+1.77 points, 62/70 segments) but loses the revenue proxy.
+  Compare hash
+  `2c1c86de67cbed2a8fd168f527536321584066ad292f17b27ce2529a1ca79722`.
+- Free-scan intake: `.github/ISSUE_TEMPLATE/free-scan.yml` and
+  `paid-report.yml` issue forms (templates only, no workflows)
+  collecting product/category/price/channel/claims/target (paid
+  adds pack, currency, variants) with a required honest-scope
+  acknowledgement and an in-form warning that GitHub issues are
+  public. `docs/FREE_SCAN.md` explains the funnel: turnaround,
+  free vs paid, privacy (free issue = public; CLI and paid can be
+  private), no payment links in comments.
+- Calibration honesty: `docs/CALIBRATION.md` — validate against
+  your own real data by rank order, not absolute %; public
+  calibration log starting at **zero entries** (no invented
+  accuracy); persona weights change only from logged evidence, as
+  public ledger + changelog events.
+- Dashboard gains a free-scan/compare/calibration section.
+- Ledger: compare example and v1.2.0 release entries appended
+  (11 entries total). Revenue still exactly ₹0 / $0.
+- Tests: 35/35 (compare determinism, winner flip, identical-offer
+  tie, segment/trade-off shape, issue-template fields/warnings).
+- No scoring, threshold, persona, roster, or pricing changes;
+  all existing hashes unchanged.
+
 ## v1.1.0 — selling assets
 
 - Free sample of the paid Janata Test report

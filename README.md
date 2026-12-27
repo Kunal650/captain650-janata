@@ -44,6 +44,9 @@ python3 -m janata650 test --offer examples/offer_millet_snack.json
 python3 -m janata650 test --name "My Product" --category fashion \
     --price 999 --channel online_marketplace \
     --claims cod,easy_returns,discount --target young_parent
+python3 -m janata650 compare --offer-a examples/offer_millet_snack.json \
+    --offer-b examples/offer_millet_snack_249.json --no-record
+                                          # A/B compare (Launch Pack engine)
 python3 -m janata650 verify               # recompute ledger + roster
 python3 -m janata650 sample-report        # free sample paid report
                                           # (fictional product, labelled)
@@ -121,9 +124,23 @@ verdict, demand, WTP curve, segment winners/losers, objections,
 variants, price logic, limitations. Regenerate it with
 `python3 -m janata650 sample-report`; the hashes must match.
 Outreach drafts (nothing sent): [docs/OUTREACH.md](docs/OUTREACH.md).
-To order, open a GitHub issue with your offer or run
+
+**Start free, then compare:** open a **Free Demo Scan** issue
+(template in `.github/ISSUE_TEMPLATE/`) or run the CLI yourself —
+but note GitHub issues are **public**, so never post anything
+private there; paid reports can stay private. Funnel, turnaround,
+and free-vs-paid details: [docs/FREE_SCAN.md](docs/FREE_SCAN.md).
+Choosing between variants is the Launch Pack's core: the `compare`
+command runs two offers on the same 10,000 personas and reports the
+winner with margin, per-segment wins/losses, price/demand
+trade-off, and objection differences (example: millet snack ₹249
+beats ₹299 on demand, 26.7% vs 24.93% buy, but loses the revenue
+proxy — margin judgement is the paid part). To order a paid pack,
+use the **Paid Report** issue template or run
 `python3 -m janata650 quote --pack janata_test` — no payment
-integration, no fake checkout.
+integration, no fake checkout. How to check Janata against your
+own real data, and the public calibration log (currently zero
+entries — empty is the truth): [docs/CALIBRATION.md](docs/CALIBRATION.md).
 
 **Public revenue so far: ₹0 / $0.** That is the truth, and it will be
 updated in the open as real orders arrive.
@@ -143,20 +160,26 @@ updated in the open as real orders arrive.
 ## Project layout
 
 ```
-janata650/   personas.py  simulate.py  ledger.py  earning.py
-             dashboard.py report.py    cli.py     __main__.py
+janata650/   personas.py  simulate.py  compare.py  ledger.py
+             earning.py   dashboard.py report.py   cli.py
+             __main__.py
 data/        ledger.jsonl (public, hash-chained)
-examples/    3 example offers + expected outputs
+examples/    example offers + A/B compare example, expected outputs
 docs/        EARNING.md  LAUNCH.md  AUDIT.md  OUTREACH.md
+             FREE_SCAN.md  CALIBRATION.md
              SAMPLE_REPORT.md  sample-report.html
              index.html (dashboard / landing page)
+.github/     ISSUE_TEMPLATE/free-scan.yml + paid-report.yml
+             (intake forms only — no workflows)
 tests/       unittest suite
 ```
 
 ## Roadmap
 
 - Calibrate archetype affinities against published, citable consumer
-  research (with sources in-repo) — never against invented data.
+  research and the public calibration log
+  ([docs/CALIBRATION.md](docs/CALIBRATION.md), currently zero
+  entries) — never against invented data.
 - Hindi + regional-language report summaries.
 - Hosted demo scan page (the CLI stays free and canonical).
 - CI workflow file once repository permissions allow adding it.

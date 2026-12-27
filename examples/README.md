@@ -1,8 +1,9 @@
 # Examples
 
-Three example offers. Run any of them and your numbers and result
+Example offers. Run any of them and your numbers and result
 hash must match exactly (seed 650) — that is the reproducibility
-promise. These three runs are also recorded in `data/ledger.jsonl`.
+promise. The first three runs and the A/B compare below are also
+recorded in `data/ledger.jsonl`.
 
 ```bash
 python3 -m janata650 test --offer examples/offer_millet_snack.json --no-record
@@ -32,6 +33,27 @@ python3 -m janata650 test --offer examples/offer_budget_earbuds.json --no-record
   the willingness-to-pay curve shows demand roughly doubling near ₹750
 - Result hash:
   `5e5f12c60f1d54821a79411c9156ac661cda2244bd6b2a41222b794257c7702d`
+
+### A/B compare — millet snack ₹299 (A) vs ₹249 (B)
+
+```bash
+python3 -m janata650 compare \
+  --offer-a examples/offer_millet_snack.json \
+  --offer-b examples/offer_millet_snack_249.json --no-record
+```
+
+- **B wins demand:** 26.7% buy vs 24.93% (margin **1.77 points**),
+  winning 62 of 70 segments, 8 tied, 0 lost
+- **A wins the revenue proxy** (buyers × price: ₹745,407 vs
+  ₹664,830 over 10,000 personas — a relative index, not a forecast)
+- Objections shrink across the board at ₹249 (price objection
+  disappears entirely: 10 → 0 personas)
+- Compare hash:
+  `2c1c86de67cbed2a8fd168f527536321584066ad292f17b27ce2529a1ca79722`
+
+This trade-off — more buyers vs more rupees per buyer — is exactly
+the judgement the paid Launch Pack sells across up to 10 variants.
+See [../docs/FREE_SCAN.md](../docs/FREE_SCAN.md).
 
 Reminder: these are directional signals from synthetic personas,
 not predictions about real customers.

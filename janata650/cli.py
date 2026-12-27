@@ -5,6 +5,7 @@ import os
 import sys
 
 from . import DEFAULT_SEED, __version__
+from .compare import compare_offers
 from .dashboard import DEMO_OFFER, write_dashboard
 from .earning import catalogue, quote, record_order, revenue_summary
 from .ledger import DEFAULT_LEDGER, append_entry, read_ledger, verify_chain
@@ -57,6 +58,19 @@ def main(argv=None) -> int:
                    help="comma-separated, e.g. cod,free_delivery,discount")
     p.add_argument("--target", default=None,
                    help="target archetype/segment/city tier (optional)")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+    p.add_argument("--no-record", action="store_true",
+                   help="do not append this run to the public ledger")
+
+    p = sub.add_parser(
+        "compare",
+        help="A/B compare two offers on the same 10,000 personas "
+             "(the Launch Pack engine)")
+    p.add_argument("--offer-a", required=True,
+                   help="path to offer A JSON file")
+    p.add_argument("--offer-b", required=True,
+                   help="path to offer B JSON file")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument("--ledger", default=DEFAULT_LEDGER)
     p.add_argument("--no-record", action="store_true",
@@ -121,6 +135,28 @@ def main(argv=None) -> int:
                     "result_hash": result["result_hash"],
                     "buy_pct": result["demand"]["buy_pct"],
                     "verdict": result["captain650_verdict"]["code"],
+                })
+                result["ledger_entry"] = {"seq": entry["seq"],
+                                          "hash": entry["hash"]}
+            _print(result)
+        elif args.command == "compare":
+            with open(args.offer_a, encoding="utf-8") as fh:
+                offer_a = json.load(fh)
+            with open(args.offer_b, encoding="utf-8") as fh:
+                offer_b = json.load(fh)
+            roster = generate_roster(args.seed)
+            result = compare_offers(roster, offer_a, offer_b)
+            if not args.no_record:
+                entry = append_entry(args.ledger, "compare", {
+                    "seed": args.seed,
+                    "roster_hash": roster_hash(roster),
+                    "offer_a_hash": result["offer_a"]["offer_hash"],
+                    "offer_b_hash": result["offer_b"]["offer_hash"],
+                    "result_a_hash": result["offer_a"]["result_hash"],
+                    "result_b_hash": result["offer_b"]["result_hash"],
+                    "compare_hash": result["compare_hash"],
+                    "winner": result["winner"],
+                    "margin_buy_pp": result["margin_buy_pp"],
                 })
                 result["ledger_entry"] = {"seq": entry["seq"],
                                           "hash": entry["hash"]}

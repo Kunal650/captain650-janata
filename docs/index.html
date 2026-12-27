@@ -56,6 +56,28 @@ the identical result hash. No customer has paid yet, and the sample
 says so — that honesty is the product.</p>
 </div>
 
+<div class="card"><h2>Free scan, then A/B compare</h2>
+<p>Start free: run the CLI yourself, or open a <strong>Free Demo
+Scan</strong> issue on the GitHub repository (issue templates are in
+<code>.github/ISSUE_TEMPLATE/</code>). Warning: GitHub issues are
+<strong>public</strong> — never post anything private there; the
+self-serve CLI is fully private, and paid reports can stay private.
+Funnel details, turnaround, and what free includes vs paid:
+<a href="FREE_SCAN.md">docs/FREE_SCAN.md</a>.</p>
+<p>Choosing between variants is what the Launch Pack sells. The
+<code>compare</code> command runs two offers on the same 10,000
+personas and reports the winner with margin, per-segment
+wins/losses, the price/demand trade-off, and objection differences:
+<code>python3 -m janata650 compare --offer-a a.json --offer-b
+b.json</code>. Example: the millet snack at ₹249 beats ₹299 on
+demand (26.7% vs 24.93% buy) but loses the revenue proxy — which
+matters depends on your margins. That judgement is the paid part.</p>
+<p>How to check us against your own real data (rank order, not
+absolute %), and the public calibration log — currently
+<strong>zero entries</strong>, because empty is the truth:
+<a href="CALIBRATION.md">docs/CALIBRATION.md</a>.</p>
+</div>
+
 <div class="card"><h2>Pricing (open-source core is free)</h2>
 <p>The code, personas, and scoring are free forever. What is sold is
 the done-for-you report: variant testing, interpretation, and
@@ -95,8 +117,8 @@ sent automatically, ever.</p>
 </div>
 
 <div class="card"><h2>Transparency ledger</h2>
-<p>Entries: 9 · Chain valid: True ·
-Head hash: <code>476d307ef4b06666d5c66bec83443522067b8ef96e8e1fe56ff78527e2b09d14</code></p>
+<p>Entries: 11 · Chain valid: True ·
+Head hash: <code>1eae768890b1fbb53a48b8892122d7858799af4ae176b8b8c9098b21c0cabf9c</code></p>
 <p>Verify it yourself: <code>python3 -m janata650 verify</code></p>
 </div>
 </body></html>

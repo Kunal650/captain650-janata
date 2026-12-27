@@ -32,7 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 9 entries at v1.1.0 (7 at v1.0.0), roster hash
+Expect `"ok": true`, 11 entries at v1.2.0 (9 at v1.1.0, 7 at
+v1.0.0), roster hash
 matching the ledger. Now tamper: edit any number in
 `data/ledger.jsonl` and run verify again — it must fail. (Undo your
 edit afterwards.)
@@ -49,6 +50,20 @@ That hash is recorded in the ledger. Open
 `docs/SAMPLE_REPORT.md`: every section is labelled
 "FREE SAMPLE — FICTIONAL PRODUCT", because no customer has paid
 yet and we will not pretend otherwise.
+
+## 3c. An A/B compare is reproducible
+
+```bash
+python3 -m janata650 compare \
+  --offer-a examples/offer_millet_snack.json \
+  --offer-b examples/offer_millet_snack_249.json --no-record
+```
+
+Expect offer B (₹249) to win on demand, 26.7% vs 24.93% buy
+(margin 1.77 points), with compare hash
+`2c1c86de67cbed2a8fd168f527536321584066ad292f17b27ce2529a1ca79722`
+— recorded in the ledger. Note B loses the revenue proxy; the
+compare reports both, because the trade-off is the decision.
 
 ## 4. Revenue really starts at zero
 
@@ -69,7 +84,10 @@ python3 -m unittest discover -s tests -v
 
 Covers determinism, the exact 10,000 count, scoring bounds, price
 curve sanity, ledger tamper detection, quote determinism, order
-privacy (no raw customer name stored), and dashboard generation.
+privacy (no raw customer name stored), dashboard generation, A/B
+compare determinism/winner/tie logic, and the free-scan/paid-report
+issue templates (required fields, honest-scope checkbox, public-
+issue warning, no workflows).
 
 ## What this audit does NOT prove
 

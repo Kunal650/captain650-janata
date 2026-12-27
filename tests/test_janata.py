@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from janata650.compare import compare_offers
 from janata650.dashboard import build_dashboard
 from janata650.earning import (catalogue, quote, record_order,
                                revenue_summary)
@@ -182,6 +183,10 @@ class DashboardTests(unittest.TestCase):
         # Pricing section shows what each pack includes + turnaround.
         self.assertIn("48 hours", html_doc)
         self.assertIn("₹2,999", html_doc)
+        self.assertIn("FREE_SCAN.md", html_doc)
+        self.assertIn("CALIBRATION.md", html_doc)
+        self.assertIn("compare --offer-a", html_doc)
+        self.assertIn("zero entries", html_doc)
 
 
 class SampleReportTests(unittest.TestCase):
@@ -243,6 +248,97 @@ class SampleReportTests(unittest.TestCase):
         self.assertEqual(
             rec["highest_price_at_launch_threshold_inr"], 50.0)
         self.assertIn("₹50", rec["advice"])
+
+
+class CompareTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.cheaper = dict(OFFER, price_inr=199)
+        cls.result = compare_offers(cls.roster, OFFER, cls.cheaper)
+
+    def test_deterministic_compare_hash(self):
+        again = compare_offers(self.roster, OFFER, self.cheaper)
+        self.assertEqual(again["compare_hash"],
+                         self.result["compare_hash"])
+        self.assertEqual(again["winner"], self.result["winner"])
+
+    def test_cheaper_offer_wins(self):
+        r = self.result
+        self.assertEqual(r["winner"], "b")
+        self.assertGreater(r["margin_buy_pp"], 0)
+        self.assertGreater(r["offer_b"]["demand"]["buy_pct"],
+                           r["offer_a"]["demand"]["buy_pct"])
+        self.assertEqual(r["personas"], 10000)
+
+    def test_winner_flips_with_argument_order(self):
+        flipped = compare_offers(self.roster, self.cheaper, OFFER)
+        self.assertEqual(flipped["winner"], "a")
+        self.assertEqual(flipped["margin_buy_pp"],
+                         self.result["margin_buy_pp"])
+
+    def test_identical_offers_tie(self):
+        r = compare_offers(self.roster, OFFER, dict(OFFER))
+        self.assertEqual(r["winner"], "tie")
+        self.assertEqual(r["margin_buy_pp"], 0)
+        self.assertEqual(r["margin_mean_score"], 0)
+        self.assertEqual(r["segment_wins"]["a"], 0)
+        self.assertEqual(r["segment_wins"]["b"], 0)
+        self.assertTrue(all(
+            d["difference_b_minus_a"] == 0
+            for d in r["objection_differences"]))
+
+    def test_segment_and_tradeoff_shape(self):
+        r = self.result
+        wins = r["segment_wins"]
+        self.assertEqual(wins["a"] + wins["b"] + wins["tie"],
+                         len(r["by_segment"]))
+        for seg in r["by_segment"].values():
+            self.assertIn(seg["winner"], ("a", "b", "tie"))
+        t = r["price_demand_tradeoff"]
+        self.assertEqual(t["price_difference_inr_b_minus_a"], -100.0)
+        self.assertIn("not a sales forecast",
+                      t["revenue_proxy_note"])
+        self.assertIn("higher buy_pct wins", r["winner_rule"])
+        self.assertIn("Directional pre-test", r["honest_scope"])
+
+
+class IssueTemplateTests(unittest.TestCase):
+    ROOT = os.path.join(os.path.dirname(__file__), "..")
+
+    def _read(self, name):
+        path = os.path.join(self.ROOT, ".github", "ISSUE_TEMPLATE",
+                            name)
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_templates_exist_with_required_fields(self):
+        for name in ("free-scan.yml", "paid-report.yml"):
+            text = self._read(name)
+            for field in ("product_name", "category", "price_inr",
+                          "channel", "claims", "target_segment",
+                          "honest_scope"):
+                self.assertIn(f"id: {field}", text, f"{name}:{field}")
+            # Honest-scope checkbox is required, scope stated.
+            self.assertIn("type: checkboxes", text)
+            self.assertIn("directional pre-test", text)
+            self.assertIn("not real customer research", text)
+            # Privacy warning: issues are public.
+            self.assertIn("PUBLIC", text)
+            # Templates only - no workflow machinery.
+            self.assertNotIn("jobs:", text)
+            self.assertNotIn("runs-on", text)
+
+    def test_paid_template_has_pack_and_variants(self):
+        text = self._read("paid-report.yml")
+        for field in ("pack", "currency", "variants"):
+            self.assertIn(f"id: {field}", text)
+        self.assertIn("launch_pack", text)
+        self.assertIn("off-issue", text)
+
+    def test_no_workflows_directory(self):
+        self.assertFalse(os.path.exists(
+            os.path.join(self.ROOT, ".github", "workflows")))
 
 
 if __name__ == "__main__":

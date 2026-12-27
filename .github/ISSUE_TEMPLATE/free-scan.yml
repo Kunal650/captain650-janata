@@ -1,0 +1,89 @@
+name: "Free Demo Scan (₹0)"
+description: "One offer tested on 10,000 synthetic Indian customer personas. Public issue - everything you write here is public."
+title: "[Free Scan] "
+labels: ["free-scan"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Free Demo Scan - read this first
+        - **This issue is PUBLIC.** Anyone on the internet can read your
+          product, price, and claims. Do not post anything private,
+          unreleased, or commercially sensitive. If that matters, use
+          the paid-report form instead - paid work can stay private.
+        - Personas are deterministic, rule-based synthetic archetypes -
+          not real customers and not LLMs. This is a directional
+          pre-test, not market research and not a sales prediction.
+        - You get: buy/maybe/no %, top objections, Captain650 verdict,
+          and a public result hash anyone can recompute.
+        - Turnaround target: 3 working days, best effort (it is free).
+          Full funnel details: docs/FREE_SCAN.md in this repository.
+  - type: input
+    id: product_name
+    attributes:
+      label: "Product name"
+      description: "What you are selling, in a few words."
+      placeholder: "Masala Millet Snack Bar (pack of 6)"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Category"
+      options:
+        - food_beverage
+        - beauty_personal_care
+        - fashion
+        - electronics
+        - home_kitchen
+        - education
+        - fintech
+        - travel
+        - fitness
+        - kids_family
+    validations:
+      required: true
+  - type: input
+    id: price_inr
+    attributes:
+      label: "Price (INR)"
+      description: "Selling price in rupees, numbers only."
+      placeholder: "299"
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: "Main sales channel"
+      options:
+        - online_marketplace
+        - quick_commerce
+        - local_store
+        - brand_website
+        - social_commerce
+        - wholesale_market
+    validations:
+      required: true
+  - type: input
+    id: claims
+    attributes:
+      label: "Claims / trust signals (comma-separated)"
+      description: "Use any of: cod, free_delivery, warranty, easy_returns, made_in_india, natural_ingredients, discount, emi, quality_certified, local_language_support, friend_recommendation, trial_pack"
+      placeholder: "cod, free_delivery, discount"
+    validations:
+      required: false
+  - type: input
+    id: target_segment
+    attributes:
+      label: "Target segment (optional)"
+      description: "Who is this for? Leave blank for everyone."
+      placeholder: "young_parent"
+    validations:
+      required: false
+  - type: checkboxes
+    id: honest_scope
+    attributes:
+      label: "Honest-scope acknowledgement"
+      options:
+        - label: "I understand this is a directional pre-test from synthetic personas, not real customer research or a sales prediction, and that this issue is public."
+          required: true

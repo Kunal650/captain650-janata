@@ -26,6 +26,17 @@ rules, and the code enforces as many of them as code can.
 - **Revenue**: starts at exactly ₹0 / $0 and only moves when a real
   customer pays. Paid orders are counted publicly; customer identity
   is stored only as a salted hash, never as a name.
+- **A/B compares**: recorded `compare` runs go in the ledger with
+  both offer hashes, both result hashes, the compare hash, winner,
+  and margin — hashes and headline numbers only.
+- **Intake**: free-scan and paid-report GitHub issue templates
+  (`.github/ISSUE_TEMPLATE/`) warn in-form that issues are public
+  and require an honest-scope acknowledgement. Paid work can be
+  delivered privately; free scans via issue cannot be.
+- **Calibration**: [docs/CALIBRATION.md](docs/CALIBRATION.md) holds
+  the public calibration log — currently **zero entries**, no
+  invented accuracy — and the rules that persona weights change
+  only from logged evidence, as public ledger + changelog events.
 
 ## What we will never do
 
