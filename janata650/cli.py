@@ -9,6 +9,7 @@ from .dashboard import DEMO_OFFER, write_dashboard
 from .earning import catalogue, quote, record_order, revenue_summary
 from .ledger import DEFAULT_LEDGER, append_entry, read_ledger, verify_chain
 from .personas import generate_roster, roster_hash, roster_summary
+from .report import write_sample_report
 from .simulate import run_simulation
 
 
@@ -70,6 +71,16 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument("--out", default=os.path.join("docs", "index.html"))
     p.add_argument("--ledger", default=DEFAULT_LEDGER)
+
+    p = sub.add_parser(
+        "sample-report",
+        help="generate the free sample Janata Test report "
+             "(fictional product, clearly labelled)")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--md-out",
+                   default=os.path.join("docs", "SAMPLE_REPORT.md"))
+    p.add_argument("--html-out",
+                   default=os.path.join("docs", "sample-report.html"))
 
     p = sub.add_parser("quote", help="deterministic price quote")
     p.add_argument("--pack", required=True,
@@ -137,6 +148,9 @@ def main(argv=None) -> int:
         elif args.command == "dashboard":
             path = write_dashboard(args.out, args.seed, args.ledger)
             print(f"Dashboard written to {path}")
+        elif args.command == "sample-report":
+            _print(write_sample_report(args.md_out, args.html_out,
+                                       args.seed))
         elif args.command == "quote":
             _print(quote(args.pack, args.currency, args.quantity))
         elif args.command == "packs":

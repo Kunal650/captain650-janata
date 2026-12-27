@@ -45,6 +45,8 @@ python3 -m janata650 test --name "My Product" --category fashion \
     --price 999 --channel online_marketplace \
     --claims cod,easy_returns,discount --target young_parent
 python3 -m janata650 verify               # recompute ledger + roster
+python3 -m janata650 sample-report        # free sample paid report
+                                          # (fictional product, labelled)
 python3 -m janata650 dashboard            # regenerate docs/index.html
 python3 -m janata650 packs                # pricing catalogue
 python3 -m janata650 quote --pack janata_test --currency INR
@@ -111,6 +113,18 @@ with every number reproducible by the customer themselves.
 Full plan: [docs/EARNING.md](docs/EARNING.md) ·
 [docs/LAUNCH.md](docs/LAUNCH.md).
 
+**See what you'd be buying:**
+[docs/SAMPLE_REPORT.md](docs/SAMPLE_REPORT.md) (or
+[docs/sample-report.html](docs/sample-report.html)) is a complete
+sample Janata Test on a **clearly labelled fictional product** —
+verdict, demand, WTP curve, segment winners/losers, objections,
+variants, price logic, limitations. Regenerate it with
+`python3 -m janata650 sample-report`; the hashes must match.
+Outreach drafts (nothing sent): [docs/OUTREACH.md](docs/OUTREACH.md).
+To order, open a GitHub issue with your offer or run
+`python3 -m janata650 quote --pack janata_test` — no payment
+integration, no fake checkout.
+
 **Public revenue so far: ₹0 / $0.** That is the truth, and it will be
 updated in the open as real orders arrive.
 
@@ -130,10 +144,12 @@ updated in the open as real orders arrive.
 
 ```
 janata650/   personas.py  simulate.py  ledger.py  earning.py
-             dashboard.py cli.py       __main__.py
+             dashboard.py report.py    cli.py     __main__.py
 data/        ledger.jsonl (public, hash-chained)
 examples/    3 example offers + expected outputs
-docs/        EARNING.md  LAUNCH.md  AUDIT.md  index.html (dashboard)
+docs/        EARNING.md  LAUNCH.md  AUDIT.md  OUTREACH.md
+             SAMPLE_REPORT.md  sample-report.html
+             index.html (dashboard / landing page)
 tests/       unittest suite
 ```
 

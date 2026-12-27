@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain650 Janata — Free Sample Report (Fictional Product)</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:880px;
+padding:0 1rem;line-height:1.55;color:#1a1a1a;background:#fffdf7}
+.banner{background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;
+padding:.5rem .8rem;font-weight:600}
+.card{background:#fff;border:1px solid #e5e0d0;border-radius:12px;
+padding:1rem 1.2rem;margin:1rem 0}
+table{border-collapse:collapse;margin:.6rem 0 1rem}
+td,th{border:1px solid #ddd;padding:.35rem .7rem;text-align:left}
+.big{font-size:1.5rem;font-weight:700} code{word-break:break-all}
+</style></head><body>
+<h1>Captain650 Janata — Free Sample Report</h1>
+<p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<p>Sample of the paid <strong>Janata Test</strong>
+(₹2,999 /
+$79,
+48 hours).
+10,000 synthetic Indian customer personas voted on a fictional offer.
+Regenerate with <code>python3 -m janata650 sample-report</code> — every hash
+must match.</p>
+<p>Version 1.1.0 · Seed 650 ·
+Personas 10,000<br>
+Roster hash: <code>ce28371b8ae216580b55314e9b1f989071f300b3473e12a082bfda308fa6dde2</code><br>
+Result hash: <code>e6395eeee59b707b622a55256981ecbd626bc072ca09fadf5de54290dc30edfd</code><br>
+Report hash: <code>87c1ebb11678be5e527d6daaa89ea08704f74a2dadf38ac732825618303bb9cb</code></p>
+
+<div class="card"><h2>1. The fictional offer</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<p><strong>Fictional: Peri-Peri Roasted Makhana (pack of 4)</strong> —
+₹249,
+food_beverage, quick_commerce<br>
+Claims: discount, free_delivery, made_in_india, natural_ingredients</p></div>
+
+<div class="card"><h2>2. Verdict</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<p class="big">test_price</p><p>Real interest exists but price/offer fit is not proven. Test a lower price or stronger trust signals first.</p>
+<p>Thresholds (mechanical, published): launch if buy ≥
+35%, test-price if buy ≥
+20%, else rework.</p></div>
+
+<div class="card"><h2>3. Demand</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<p class="big">Buy 26.7% · Maybe 62.75% ·
+No 10.55%</p>
+<p>2,670 buy / 6,275 maybe / 1,055 no ·
+mean score 58.45 / 100</p></div>
+
+<div class="card"><h2>4. Willingness-to-pay curve + price
+recommendation</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<table><tr><th>Price</th><th>Buy %</th><th>Demand index</th></tr><tr><td>₹124</td><td>31.75%</td><td>39.53</td></tr><tr><td>₹187</td><td>29.01%</td><td>54.18</td></tr><tr><td>₹224</td><td>27.49%</td><td>61.61</td></tr><tr><td>₹249 ← current</td><td>26.7%</td><td>66.48</td></tr><tr><td>₹274</td><td>25.74%</td><td>70.5</td></tr><tr><td>₹311</td><td>24.51%</td><td>76.29</td></tr><tr><td>₹374</td><td>22.43%</td><td>83.78</td></tr><tr><td>₹498</td><td>19.32%</td><td>96.21</td></tr></table>
+<p><strong>Recommendation:</strong> Buy signal at ₹249 (26.7%) sits in the test-price band. Even halving the price to ₹124 only reaches 31.75% buy — still below the 35% launch threshold — so price is not the main blocker; the top objections are. Do not cut price blindly. A paid test should compare the current price against ₹274 (25.74% buy) and a trust-signal variant, then pilot the winner with real customers.</p>
+<p>Logic: demand_index = buy_pct x price / 100, compared across the 8 simulated price points; thresholds launch &gt;= 35% buy, test-price &gt;= 20% buy. The index mechanically rises whenever buy % falls slower than price rises, so never maximise it blindly — the verdict thresholds and objection mix govern the recommendation. Relative index only — not a sales forecast.</p></div>
+
+<div class="card"><h2>5. Segment winners and losers</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<h3>Best segments</h3>
+<table><tr><th>Segment</th><th>Personas</th><th>Buy %</th><th>Maybe %</th><th>No %</th></tr><tr><td>homemaker_metro</td><td>108</td><td>62.04%</td><td>37.04%</td><td>0.93%</td></tr><tr><td>gig_worker_metro</td><td>117</td><td>58.12%</td><td>41.88%</td><td>0.0%</td></tr><tr><td>farmer_metro</td><td>121</td><td>57.02%</td><td>42.98%</td><td>0.0%</td></tr><tr><td>farmer_tier1</td><td>134</td><td>56.72%</td><td>43.28%</td><td>0.0%</td></tr><tr><td>retired_tier1</td><td>139</td><td>56.12%</td><td>43.88%</td><td>0.0%</td></tr></table>
+<h3>Weakest segments</h3>
+<table><tr><th>Segment</th><th>Personas</th><th>Buy %</th><th>Maybe %</th><th>No %</th></tr><tr><td>teacher_rural</td><td>122</td><td>9.02%</td><td>63.93%</td><td>27.05%</td></tr><tr><td>salesperson_tier3</td><td>130</td><td>8.46%</td><td>63.85%</td><td>27.69%</td></tr><tr><td>small_shop_owner_tier2</td><td>199</td><td>8.04%</td><td>69.85%</td><td>22.11%</td></tr><tr><td>small_shop_owner_rural</td><td>121</td><td>7.44%</td><td>72.73%</td><td>19.83%</td></tr><tr><td>teacher_tier3</td><td>112</td><td>6.25%</td><td>66.07%</td><td>27.68%</td></tr></table>
+<h3>By city tier</h3>
+<table><tr><th>City tier</th><th>Personas</th><th>Buy %</th><th>Maybe %</th><th>No %</th></tr><tr><td>metro</td><td>1,700</td><td>33.88%</td><td>60.53%</td><td>5.59%</td></tr><tr><td>rural</td><td>1,500</td><td>22.87%</td><td>63.8%</td><td>13.33%</td></tr><tr><td>tier1</td><td>1,900</td><td>30.11%</td><td>63.74%</td><td>6.16%</td></tr><tr><td>tier2</td><td>3,100</td><td>25.71%</td><td>62.9%</td><td>11.39%</td></tr><tr><td>tier3</td><td>1,800</td><td>21.22%</td><td>62.67%</td><td>16.11%</td></tr></table></div>
+
+<div class="card"><h2>6. Top objections</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<table><tr><th>Objection</th><th>Personas</th><th>% of non-buyers</th><th>What to do</th></tr><tr><td>channel_mismatch</td><td>3,337</td><td>45.53%</td><td>These personas do not shop where you plan to sell; test the channel they prefer.</td></tr><tr><td>missing_trust_signal</td><td>2,270</td><td>30.97%</td><td>Add the trust signals these personas look for (e.g. COD, trial pack, easy returns) to the listing and pack.</td></tr><tr><td>low_category_interest</td><td>1,723</td><td>23.51%</td><td>The category itself is the wall for these personas; sharper positioning or a different segment matters more than discounts.</td></tr></table></div>
+
+<div class="card"><h2>7. What-if variants</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<table><tr><th>Variant</th><th>Buy %</th><th>Maybe %</th><th>No %</th><th>Verdict</th></tr><tr><td>Lower price ₹199</td><td>28.43%</td><td>62.51%</td><td>9.06%</td><td>test_price</td></tr><tr><td>Higher price ₹299</td><td>24.93%</td><td>63.07%</td><td>12.0%</td><td>test_price</td></tr><tr><td>Local store instead of quick commerce</td><td>26.7%</td><td>62.32%</td><td>10.98%</td><td>test_price</td></tr><tr><td>Add trial-pack + COD claims</td><td>35.09%</td><td>58.33%</td><td>6.58%</td><td>launch</td></tr><tr><td>Target young parents</td><td>19.4%</td><td>65.0%</td><td>15.6%</td><td>rework</td></tr></table></div>
+
+<div class="card"><h2>8. What the paid report adds</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<ul><li>Your real offer (the sample product is fictional), up to 3 variants in the Janata Test, 10 in the Launch Pack</li><li>Variant design with Captain650: price, channel, claims, and target-segment combinations chosen for your decision</li><li>Written interpretation of objections and segment winners for your category, not a generic template</li><li>A concrete next-step plan: what to pilot, at what price, in which segment/channel, and what result would change the verdict</li><li>48-hour turnaround (Janata Test), result hashes you can verify yourself with the free open-source CLI</li></ul>
+<table><tr><th>Pack</th><th>India</th><th>Global</th><th>Turnaround</th></tr><tr><td>Janata Test</td><td>₹2,999</td><td>$79</td><td>48 hours</td></tr><tr><td>Launch Pack</td><td>₹9,999</td><td>$249</td><td>4 days</td></tr><tr><td>Scale Retainer</td><td>₹24,999</td><td>$599</td><td>ongoing</td></tr></table>
+<p>How to order: open an issue on the GitHub repository
+(<code>Kunal650/captain650-janata</code>) with your offer, or run
+<code>python3 -m janata650 quote --pack janata_test</code> for a
+verifiable quote. No payment integration and no fake checkout —
+payment is arranged directly and recorded in the public revenue
+ledger.</p></div>
+
+<div class="card"><h2>9. Honest limitations</h2><p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<ul><li>Personas are deterministic, rule-based synthetic archetypes — not 10,000 LLMs and not real people.</li><li>This is a directional pre-test to catch obvious price, channel, and positioning mistakes cheaply. It does not replace real customer research and makes no accuracy or sales-prediction claim.</li><li>Archetype affinities are published judgement calls, open to cited correction; they are not fitted to any brand&#x27;s sales data.</li><li>Public revenue is ₹0 / $0 so far. This sample exists because no customer has paid yet — that is stated, not hidden.</li></ul></div>
+
+<p class="banner">FREE SAMPLE — FICTIONAL PRODUCT. This brand does not exist and no customer paid for this report.</p>
+<p>Reproduce: <code>python3 -m janata650 sample-report</code> ·
+Result hash <code>e6395eeee59b707b622a55256981ecbd626bc072ca09fadf5de54290dc30edfd</code> ·
+Report hash <code>87c1ebb11678be5e527d6daaa89ea08704f74a2dadf38ac732825618303bb9cb</code></p>
+</body></html>

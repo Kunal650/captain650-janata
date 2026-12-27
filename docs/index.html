@@ -44,17 +44,59 @@ Real interest exists but price/offer fit is not proven. Test a lower price or st
 <table><tr><th>Objection</th><th>Personas</th></tr><tr><td>channel_mismatch</td><td>3,456</td></tr><tr><td>missing_trust_signal</td><td>2,298</td></tr><tr><td>low_category_interest</td><td>1,743</td></tr><tr><td>price_too_high</td><td>10</td></tr></table>
 </div>
 
+<div class="card"><h2>See exactly what a paid report looks like</h2>
+<p>Read the <a href="sample-report.html">free sample report</a>
+(also as <a href="SAMPLE_REPORT.md">Markdown</a>) — a full Janata
+Test on a <strong>clearly labelled fictional product</strong>:
+verdict, demand, willingness-to-pay curve, segment winners/losers,
+top objections, what-if variants, and the price-recommendation
+logic. Every number is reproducible:
+<code>python3 -m janata650 sample-report</code> regenerates it with
+the identical result hash. No customer has paid yet, and the sample
+says so — that honesty is the product.</p>
+</div>
+
 <div class="card"><h2>Pricing (open-source core is free)</h2>
-<table><tr><th>Pack</th><th>India</th><th>Global</th><th>Billing</th></tr>
-<tr><td>Free Demo Scan</td><td>₹0</td><td>$0</td><td>one-time</td></tr><tr><td>Janata Test</td><td>₹2,999</td><td>$79</td><td>one-time</td></tr><tr><td>Launch Pack</td><td>₹9,999</td><td>$249</td><td>one-time</td></tr><tr><td>Scale Retainer</td><td>₹24,999</td><td>$599</td><td>monthly</td></tr></table>
+<p>The code, personas, and scoring are free forever. What is sold is
+the done-for-you report: variant testing, interpretation, and
+Captain650's judgement — with hashes you can verify yourself.</p>
+<table><tr><th>Pack</th><th>India</th><th>Global</th>
+<th>Billing / turnaround</th></tr>
+<tr><td><strong>Free Demo Scan</strong><br>· 1 offer tested on 10,000 personas<br>· demand %, top objections, verdict<br>· public result hash anyone can verify</td><td>₹0</td><td>$0</td><td>one-time<br>self-serve, instant (open-source CLI)</td></tr><tr><td><strong>Janata Test</strong><br>· up to 3 offer/price variants tested<br>· willingness-to-pay curve<br>· segment + mohalla breakdowns<br>· written report with launch/test-price/rework verdict</td><td>₹2,999</td><td>$79</td><td>one-time<br>48 hours</td></tr><tr><td><strong>Launch Pack</strong><br>· up to 10 offer/price/channel variants<br>· best-segment targeting plan<br>· objection-handling copy angles<br>· 1 follow-up re-test after changes</td><td>₹9,999</td><td>$249</td><td>one-time<br>4 days</td></tr><tr><td><strong>Scale Retainer</strong><br>· unlimited tests (fair use: 40/month)<br>· monthly demand-trend report<br>· priority turnaround (24 hours)<br>· quarterly pricing review with Captain650</td><td>₹24,999</td><td>$599</td><td>monthly<br>ongoing</td></tr></table>
 <p>Public revenue so far: <strong>₹0</strong> /
 <strong>$0</strong> from
 0 paid orders. Zero means zero — no fake sales.</p>
 </div>
 
+<div class="card"><h2>How to order</h2>
+<ol>
+<li>Try the free demo first:
+<code>python3 -m janata650 demo</code>, then test your own offer with
+<code>python3 -m janata650 test --name "..." --price 499 ...</code></li>
+<li>Read the <a href="sample-report.html">free sample report</a> so
+you know exactly what the paid report contains.</li>
+<li>Get a verifiable quote:
+<code>python3 -m janata650 quote --pack janata_test --currency INR</code></li>
+<li>Open an issue on the GitHub repository
+(<code>Kunal650/captain650-janata</code>) titled
+"Janata Test order" with your offer details (product, category,
+price, channel, claims) and the pack you want. Do not post anything
+private — offer details only.</li>
+<li>Payment is arranged directly (no payment integration, no fake
+checkout on this page). When a real payment lands, the order is
+recorded with your identity stored only as a hash, and public
+revenue moves off zero in the open.</li>
+<li>Your report arrives within the pack turnaround (Janata Test:
+48 hours), with result hashes you can recompute with the free CLI.</li>
+</ol>
+<p>Outreach drafts and launch copy live in
+<a href="OUTREACH.md">docs/OUTREACH.md</a> — drafts only, nothing is
+sent automatically, ever.</p>
+</div>
+
 <div class="card"><h2>Transparency ledger</h2>
-<p>Entries: 7 · Chain valid: True ·
-Head hash: <code>4c7f8b327b923eec5c88cb91d49b5df8c7a69d34ee5a990a9dc95bc866e5ff23</code></p>
+<p>Entries: 9 · Chain valid: True ·
+Head hash: <code>476d307ef4b06666d5c66bec83443522067b8ef96e8e1fe56ff78527e2b09d14</code></p>
 <p>Verify it yourself: <code>python3 -m janata650 verify</code></p>
 </div>
 </body></html>

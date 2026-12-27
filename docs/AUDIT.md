@@ -32,9 +32,23 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 7 entries at v1.0.0, roster hash matching the
-ledger. Now tamper: edit any number in `data/ledger.jsonl` and run
-verify again — it must fail. (Undo your edit afterwards.)
+Expect `"ok": true`, 9 entries at v1.1.0 (7 at v1.0.0), roster hash
+matching the ledger. Now tamper: edit any number in
+`data/ledger.jsonl` and run verify again — it must fail. (Undo your
+edit afterwards.)
+
+## 3b. The sample report is fictional — and reproducible
+
+```bash
+python3 -m janata650 sample-report
+```
+
+Expect verdict `test_price`, buy 26.7%, result hash
+`e6395eeee59b707b622a55256981ecbd626bc072ca09fadf5de54290dc30edfd`.
+That hash is recorded in the ledger. Open
+`docs/SAMPLE_REPORT.md`: every section is labelled
+"FREE SAMPLE — FICTIONAL PRODUCT", because no customer has paid
+yet and we will not pretend otherwise.
 
 ## 4. Revenue really starts at zero
 

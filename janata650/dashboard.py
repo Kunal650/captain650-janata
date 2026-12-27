@@ -33,9 +33,11 @@ def build_dashboard(seed: int = 650,
     revenue = revenue_summary()
     d = sim["demand"]
     packs = "".join(
-        f"<tr><td>{html.escape(p['name'])}</td>"
-        f"<td>₹{p['price_inr']:,}</td><td>${p['price_usd']}</td>"
-        f"<td>{html.escape(p['recurring'] or 'one-time')}</td></tr>"
+        f"<tr><td><strong>{html.escape(p['name'])}</strong><br>"
+        + "<br>".join("· " + html.escape(i) for i in p["includes"])
+        + f"</td><td>₹{p['price_inr']:,}</td><td>${p['price_usd']}</td>"
+        f"<td>{html.escape(p['recurring'] or 'one-time')}<br>"
+        f"{html.escape(p['turnaround'])}</td></tr>"
         for p in catalogue().values())
     curve = "".join(
         f"<tr><td>₹{c['price_inr']:,.0f}</td><td>{c['buy_pct']}%</td></tr>"
@@ -90,12 +92,54 @@ No {d['no_pct']}%</p>
 <table><tr><th>Objection</th><th>Personas</th></tr>{objections}</table>
 </div>
 
+<div class="card"><h2>See exactly what a paid report looks like</h2>
+<p>Read the <a href="sample-report.html">free sample report</a>
+(also as <a href="SAMPLE_REPORT.md">Markdown</a>) — a full Janata
+Test on a <strong>clearly labelled fictional product</strong>:
+verdict, demand, willingness-to-pay curve, segment winners/losers,
+top objections, what-if variants, and the price-recommendation
+logic. Every number is reproducible:
+<code>python3 -m janata650 sample-report</code> regenerates it with
+the identical result hash. No customer has paid yet, and the sample
+says so — that honesty is the product.</p>
+</div>
+
 <div class="card"><h2>Pricing (open-source core is free)</h2>
-<table><tr><th>Pack</th><th>India</th><th>Global</th><th>Billing</th></tr>
+<p>The code, personas, and scoring are free forever. What is sold is
+the done-for-you report: variant testing, interpretation, and
+Captain650's judgement — with hashes you can verify yourself.</p>
+<table><tr><th>Pack</th><th>India</th><th>Global</th>
+<th>Billing / turnaround</th></tr>
 {packs}</table>
 <p>Public revenue so far: <strong>₹{revenue['revenue_inr']:,}</strong> /
 <strong>${revenue['revenue_usd']:,}</strong> from
 {revenue['paid_orders']} paid orders. Zero means zero — no fake sales.</p>
+</div>
+
+<div class="card"><h2>How to order</h2>
+<ol>
+<li>Try the free demo first:
+<code>python3 -m janata650 demo</code>, then test your own offer with
+<code>python3 -m janata650 test --name "..." --price 499 ...</code></li>
+<li>Read the <a href="sample-report.html">free sample report</a> so
+you know exactly what the paid report contains.</li>
+<li>Get a verifiable quote:
+<code>python3 -m janata650 quote --pack janata_test --currency INR</code></li>
+<li>Open an issue on the GitHub repository
+(<code>Kunal650/captain650-janata</code>) titled
+"Janata Test order" with your offer details (product, category,
+price, channel, claims) and the pack you want. Do not post anything
+private — offer details only.</li>
+<li>Payment is arranged directly (no payment integration, no fake
+checkout on this page). When a real payment lands, the order is
+recorded with your identity stored only as a hash, and public
+revenue moves off zero in the open.</li>
+<li>Your report arrives within the pack turnaround (Janata Test:
+48 hours), with result hashes you can recompute with the free CLI.</li>
+</ol>
+<p>Outreach drafts and launch copy live in
+<a href="OUTREACH.md">docs/OUTREACH.md</a> — drafts only, nothing is
+sent automatically, ever.</p>
 </div>
 
 <div class="card"><h2>Transparency ledger</h2>

@@ -12,6 +12,9 @@ from janata650.earning import (catalogue, quote, record_order,
 from janata650.ledger import (append_entry, make_entry, read_ledger,
                               verify_chain, GENESIS_PREV)
 from janata650.personas import generate_roster, roster_hash
+from janata650.report import (FICTIONAL_LABEL, build_sample_report,
+                              price_recommendation, render_html,
+                              render_markdown)
 from janata650.simulate import (run_simulation, score_persona,
                                 validate_offer)
 
@@ -166,6 +169,80 @@ class DashboardTests(unittest.TestCase):
         self.assertNotIn("http://", html_doc)
         self.assertNotIn("https://", html_doc)
         self.assertIn("₹0", html_doc)
+
+    def test_dashboard_selling_sections(self):
+        html_doc = build_dashboard(650, ledger_path="/nonexistent/x.jsonl")
+        self.assertIn("sample-report.html", html_doc)
+        self.assertIn("SAMPLE_REPORT.md", html_doc)
+        self.assertIn("fictional product", html_doc)
+        self.assertIn("How to order", html_doc)
+        self.assertIn("quote --pack janata_test", html_doc)
+        self.assertIn("no fake", html_doc)
+        self.assertIn("OUTREACH.md", html_doc)
+        # Pricing section shows what each pack includes + turnaround.
+        self.assertIn("48 hours", html_doc)
+        self.assertIn("₹2,999", html_doc)
+
+
+class SampleReportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.report = build_sample_report(650)
+        cls.markdown = render_markdown(cls.report)
+        cls.html_doc = render_html(cls.report)
+
+    def test_deterministic_hashes(self):
+        again = build_sample_report(650)
+        self.assertEqual(again["result_hash"],
+                         self.report["result_hash"])
+        self.assertEqual(again["report_hash"],
+                         self.report["report_hash"])
+        self.assertEqual(render_markdown(again), self.markdown)
+
+    def test_fictional_labelling_every_section(self):
+        self.assertTrue(self.report["fictional"])
+        # Banner repeats per section in both renderings.
+        self.assertGreaterEqual(self.markdown.count(FICTIONAL_LABEL), 9)
+        self.assertGreaterEqual(self.html_doc.count(FICTIONAL_LABEL), 9)
+        self.assertIn("Fictional:", self.markdown)
+        self.assertIn("no customer paid", self.markdown)
+
+    def test_report_contents(self):
+        r = self.report
+        self.assertEqual(r["personas"], 10000)
+        d = r["demand"]
+        self.assertEqual(d["buy"] + d["maybe"] + d["no"], 10000)
+        self.assertIn(r["verdict"]["code"],
+                      ("launch", "test_price", "rework"))
+        self.assertEqual(len(r["price_recommendation"]["curve"]), 8)
+        self.assertTrue(r["best_segments"])
+        self.assertTrue(r["worst_segments"])
+        self.assertTrue(r["top_objections"])
+        self.assertTrue(all(o["advice"]
+                            for o in r["top_objections"]))
+        self.assertEqual(len(r["variants"]), 5)
+        self.assertIn("What the paid report adds", self.markdown)
+        self.assertIn("Honest limitations", self.markdown)
+        self.assertIn("₹2,999", self.markdown)
+        self.assertIn(r["result_hash"], self.markdown)
+        self.assertIn(r["result_hash"], self.html_doc)
+
+    def test_html_self_contained(self):
+        self.assertNotIn("http://", self.html_doc)
+        self.assertNotIn("https://", self.html_doc)
+
+    def test_price_recommendation_logic(self):
+        rec = price_recommendation({
+            "offer": {"price_inr": 100.0},
+            "demand": {"buy_pct": 10.0},
+            "willingness_to_pay_curve": [
+                {"price_inr": 50.0, "multiplier": 0.5,
+                 "buy_pct": 40.0},
+                {"price_inr": 100.0, "multiplier": 1.0,
+                 "buy_pct": 10.0}]})
+        self.assertEqual(
+            rec["highest_price_at_launch_threshold_inr"], 50.0)
+        self.assertIn("₹50", rec["advice"])
 
 
 if __name__ == "__main__":
