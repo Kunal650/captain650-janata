@@ -111,6 +111,36 @@ refund/redo draft, calibration follow-up, escalation to
 Captain650).</p>
 </div>
 
+<div class="card"><h2>Benchmarks, exports &amp; API (v1.5.0)</h2>
+<p>Measure us yourself:
+<code>python3 -m janata650 benchmark</code> reports real measured
+timings on your machine — roster generation, the full
+10,000-persona simulation (90,000 persona scorings including the
+willingness-to-pay curve), an A/B compare, and ledger
+verification. Honest scope: those milliseconds are deterministic
+coordination and rule-based scoring cost in pure Python,
+<strong>not model inference</strong> — no LLMs run here. Timings
+vary by machine, so they are never hashed or recorded in the
+ledger; the hashes in the output are deterministic and must match
+the ledger on any machine.</p>
+<p>Take the aggregates with you:
+<code>python3 -m janata650 export --format csv</code> (or
+<code>json</code>) exports segment, language, archetype, city-tier,
+income, channel, department, and mohalla tables plus mean category
+affinity — <strong>aggregates only</strong>, no individual persona
+rows, no persona ids, no personal data. Every count table sums to
+exactly 10,000 and the export carries a deterministic
+<code>export_hash</code> you can recompute. Counts describe the
+generated roster, not real Indian consumers — do not cite them as
+market statistics.</p>
+<p>Building on Janata? <a href="API.md">docs/API.md</a> is the
+stable contract for the 1.x line: every command, the JSON output
+keys, the hash rules (including which derived slices are
+hash-excluded and why), exit codes, and the versioning promise —
+additive only in 1.x, breaking changes wait for 2.0 and are
+announced in the open.</p>
+</div>
+
 <div class="card"><h2>Pricing (open-source core is free)</h2>
 <p>The code, personas, and scoring are free forever. What is sold is
 the done-for-you report: variant testing, interpretation, and
@@ -150,8 +180,8 @@ sent automatically, ever.</p>
 </div>
 
 <div class="card"><h2>Transparency ledger</h2>
-<p>Entries: 15 · Chain valid: True ·
-Head hash: <code>99c5609d033287554953b708df721bf7d92eecdddbb708b1817d3bbef498c60e</code></p>
+<p>Entries: 16 · Chain valid: True ·
+Head hash: <code>fd581e5f75c8472ffc2e79cc9025559376a5e7486d8e193dc48eaea97eaeed91</code></p>
 <p>Verify it yourself: <code>python3 -m janata650 verify</code></p>
 </div>
 </body></html>

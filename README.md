@@ -66,6 +66,10 @@ python3 -m janata650 intake --file examples/intake_example.json --no-record
                                           # intake -> delivery report
                                           # (fictional example, labelled)
 python3 -m janata650 verify               # recompute ledger + roster
+python3 -m janata650 benchmark            # real measured timings
+                                          # (scoring cost, not inference)
+python3 -m janata650 export --format csv  # roster aggregates only
+                                          # (segment/language/etc tables)
 python3 -m janata650 sample-report        # free sample paid report
                                           # (fictional product, labelled)
 python3 -m janata650 dashboard            # regenerate docs/index.html
@@ -176,6 +180,24 @@ working days best effort, Janata Test 48h, Launch Pack 4 days),
 a refund/redo draft, and escalation to Captain650. So the first
 paying customer can be served in hours.
 
+**Benchmarks, exports & API (v1.5.0):** `benchmark` reports real
+measured timings on your machine — roster generation, the full
+10,000-persona simulation (90,000 persona scorings including the
+WTP curve), an A/B compare, and ledger verification. Those
+milliseconds are deterministic coordination/scoring cost in pure
+Python, **not model inference** (no LLMs run here); timings vary
+by machine and are never hashed or ledger-recorded, while the
+hashes in the output must match the ledger anywhere. `export
+--format csv|json` emits roster aggregate tables (archetype, city
+tier, age/income band, language, channel, segment, department,
+mohalla, trust drivers, mean category affinity) — aggregates
+only, no individual rows or ids, every count table summing to
+exactly 10,000, with a deterministic `export_hash`. Counts
+describe the generated roster, not real consumers. The stable
+1.x contract — commands, JSON keys, hash rules (including
+hash-excluded derived slices), exit codes, versioning promise —
+is [docs/API.md](docs/API.md).
+
 **Public revenue so far: ₹0 / $0.** That is the truth, and it will be
 updated in the open as real orders arrive.
 
@@ -196,11 +218,12 @@ updated in the open as real orders arrive.
 ```
 janata650/   personas.py  simulate.py  compare.py  ledger.py
              earning.py   dashboard.py report.py   intake.py
-             cli.py       __main__.py
+             benchmark.py export.py    cli.py      __main__.py
 data/        ledger.jsonl (public, hash-chained)
 examples/    example offers + A/B compare example, expected outputs
 docs/        EARNING.md  LAUNCH.md  AUDIT.md  OUTREACH.md
              FREE_SCAN.md  CALIBRATION.md  FAQ_HINGLISH.md
+             API.md (stable 1.x CLI/JSON/hash contract)
              RUNBOOK.md (delivery: intake -> report, SLA, QA)
              SAMPLE_REPORT.md  sample-report.html
              index.html (dashboard / landing page)

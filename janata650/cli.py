@@ -5,9 +5,11 @@ import os
 import sys
 
 from . import DEFAULT_SEED, __version__
+from .benchmark import run_benchmark
 from .compare import compare_offers
 from .dashboard import DEMO_OFFER, write_dashboard
 from .earning import catalogue, quote, record_order, revenue_summary
+from .export import build_export, export_csv
 from .intake import build_intake_report, render_intake_markdown
 from .ledger import DEFAULT_LEDGER, append_entry, read_ledger, verify_chain
 from .personas import generate_roster, roster_hash, roster_summary
@@ -113,6 +115,26 @@ def main(argv=None) -> int:
     p.add_argument("--ledger", default=DEFAULT_LEDGER)
     p.add_argument("--no-record", action="store_true",
                    help="do not append this run to the public ledger")
+
+    p = sub.add_parser(
+        "benchmark",
+        help="real measured timings: roster, 10k simulation, "
+             "compare, ledger verify (coordination/scoring cost, "
+             "not model inference)")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+    p.add_argument("--repeat", type=int, default=3,
+                   help="runs per operation (default 3)")
+
+    p = sub.add_parser(
+        "export",
+        help="export roster aggregates (segment/language/etc "
+             "tables, aggregates only) as CSV or JSON")
+    p.add_argument("--format", default="json",
+                   choices=["csv", "json"])
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--out", help="write to this file instead "
+                                  "of stdout")
 
     p = sub.add_parser("quote", help="deterministic price quote")
     p.add_argument("--pack", required=True,
@@ -245,6 +267,28 @@ def main(argv=None) -> int:
                 print(markdown, end="")
             else:
                 _print(report)
+        elif args.command == "benchmark":
+            _print(run_benchmark(args.seed, args.ledger,
+                                 args.repeat))
+        elif args.command == "export":
+            export = build_export(generate_roster(args.seed),
+                                  args.seed)
+            if args.format == "csv":
+                text = export_csv(export)
+            else:
+                text = json.dumps(export, indent=2,
+                                  ensure_ascii=False) + "\n"
+            if args.out:
+                parent = os.path.dirname(
+                    os.path.abspath(args.out))
+                os.makedirs(parent, exist_ok=True)
+                with open(args.out, "w", encoding="utf-8",
+                          newline="") as fh:
+                    fh.write(text)
+                print(f"Export written to {args.out} "
+                      f"(export_hash {export['export_hash']})")
+            else:
+                print(text, end="")
         elif args.command == "quote":
             _print(quote(args.pack, args.currency, args.quantity))
         elif args.command == "packs":

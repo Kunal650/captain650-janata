@@ -3,6 +3,56 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.5.0 — benchmarks, exports, API contract
+
+- Benchmark command (`janata650/benchmark.py`,
+  `python3 -m janata650 benchmark [--repeat N]`): real measured
+  timings via `time.perf_counter` for roster generation, one full
+  10,000-persona simulation (90,000 persona scorings including
+  the 8-point willingness-to-pay curve), one A/B compare, and
+  ledger verification — min/median/max plus raw samples.
+  Measured on the build machine (Python 3.12, Linux; medians of
+  3): roster ~195 ms (~51k personas/sec), simulation ~362 ms
+  (~248k scorings/sec), compare ~808 ms, ledger verify ~0.4 ms.
+  Honest scope in the output itself: these milliseconds are
+  deterministic coordination/scoring cost in pure Python, **not
+  model inference** (no LLMs run here). Timings are
+  machine-dependent, so they are never hashed and never recorded
+  in the ledger; the roster/result/compare hashes in the output
+  are deterministic and must match the ledger anywhere.
+- Data exports (`janata650/export.py`,
+  `python3 -m janata650 export --format csv|json [--out PATH]`):
+  roster aggregate tables — archetype, city tier, age band,
+  income band, language, channel, segment (70), department,
+  mohalla (100), trust drivers, mean category affinity.
+  **Aggregates only**: no individual persona rows, no persona
+  ids, no personal data. Every count table sums to exactly
+  10,000 (trust drivers to 30,000 — 3 per persona, stated in
+  the output). Deterministic with an `export_hash` over
+  seed + roster hash + tables (seed 650:
+  `3f532a82a264215a83ff0fae619847ff427bc476fc5b8ac2b2efda3a4598715b`).
+  Counts describe the generated roster, not real consumers.
+- API contract (`docs/API.md`): stable 1.x CLI surface (every
+  command, flags, writes), top-level JSON output keys, offer
+  input shape, exit codes, and the hash rules — canonical JSON,
+  roster/offer/result/compare/report/quote/customer/export
+  hashes, hash-excluded derived slices (`HASH_EXCLUDED_KEYS`)
+  and why they keep pre-v1.3.0 hashes byte-identical, ledger
+  entry hashing, benchmark timings never hashed. Versioning
+  promise: additive only in 1.x; scoring/threshold/persona/
+  pricing changes are public changelog + ledger events; breaking
+  changes require 2.0.0.
+- Dashboard gains a benchmarks/exports/API section;
+  README/TRANSPARENCY/AUDIT updated (audit step 3f).
+- Ledger: v1.5.0 release entry appended (16 entries total).
+  Revenue still exactly ₹0 / $0.
+- Tests: 58/58 (benchmark shape, benchmark hashes pinned to
+  published values, honest-scope/validation, export aggregates
+  summing to 10,000, export determinism + aggregate-only,
+  CSV shape, API doc + dashboard sections).
+- No scoring, threshold, persona, roster, or pricing changes;
+  all existing hashes unchanged.
+
 ## v1.4.0 — delivery readiness
 
 - Intake-to-report pipeline (`janata650/intake.py`,

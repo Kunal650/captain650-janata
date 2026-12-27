@@ -57,6 +57,22 @@ rules, and the code enforces as many of them as code can.
   off-platform payment confirmation and recording revenue only
   when actually paid, is public in
   [docs/RUNBOOK.md](docs/RUNBOOK.md).
+- **Benchmarks & exports** (v1.5.0): `python3 -m janata650
+  benchmark` measures roster generation, the 10,000-persona
+  simulation, A/B compare, and ledger verification on your
+  machine — deterministic coordination/scoring cost, explicitly
+  not model inference. Timings vary by machine, so they are
+  never hashed and never recorded in the ledger; the hashes in
+  the output are the ordinary deterministic ones and must match
+  the ledger anywhere. `python3 -m janata650 export --format
+  csv|json` emits roster aggregates only (segment, language,
+  archetype, tier, income, channel, department, mohalla, trust
+  drivers, mean category affinity) — no individual rows, no
+  persona ids, no personal data — with a deterministic
+  `export_hash`. [docs/API.md](docs/API.md) publishes the stable
+  1.x contract: commands, JSON keys, hash rules (including
+  hash-excluded derived slices), and the additive-only
+  versioning promise.
 - **Calibration**: [docs/CALIBRATION.md](docs/CALIBRATION.md) holds
   the public calibration log — currently **zero entries**, no
   invented accuracy — and the rules that persona weights change

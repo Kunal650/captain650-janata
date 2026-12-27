@@ -32,8 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 15 entries at v1.4.0 (13 at v1.3.0, 11 at
-v1.2.0, 9 at v1.1.0, 7 at v1.0.0), roster hash
+Expect `"ok": true`, 16 entries at v1.5.0 (15 at v1.4.0, 13 at
+v1.3.0, 11 at v1.2.0, 9 at v1.1.0, 7 at v1.0.0), roster hash
 matching the ledger. Now tamper: edit any number in
 `data/ledger.jsonl` and run verify again — it must fail. (Undo your
 edit afterwards.)
@@ -104,6 +104,30 @@ validation, quote, manual payment confirmation, QA, delivery,
 revenue recorded only when actually paid — is public in
 [RUNBOOK.md](RUNBOOK.md).
 
+## 3f. Benchmarks and exports are honest (v1.5.0)
+
+```bash
+python3 -m janata650 benchmark
+python3 -m janata650 export --format csv | head
+python3 -m janata650 export --format json
+```
+
+Benchmark timings are real measurements on your machine (roster
+generation, 10,000-persona simulation, A/B compare, ledger
+verify) and will differ from ours — that is expected. What must
+NOT differ: the roster hash, demo result hash
+`e3843f05…33334`, and compare hash `2c1c86de…722` inside the
+output. Note the honest-scope line: milliseconds here are
+deterministic coordination/scoring cost, not model inference.
+In the export, every count table must sum to exactly 10,000
+(trust drivers to 30,000 — 3 per persona, stated in the output),
+there must be no individual persona rows or ids anywhere, and
+running export twice must give the identical `export_hash`
+(seed 650: `3f532a82a264215a83ff0fae619847ff427bc476fc5b8ac2b2efda3a4598715b`).
+The stable CLI/JSON/hash contract behind all of this — including
+which derived slices are hash-excluded and why — is
+[API.md](API.md).
+
 ## 4. Revenue really starts at zero
 
 ```bash
@@ -128,8 +152,10 @@ compare determinism/winner/tie logic, the free-scan/paid-report
 issue templates (required fields, honest-scope checkbox, public-
 issue warning, no workflows), language-slice sums/shape with
 pre-v1.3.0 hashes pinned, the Hinglish FAQ + README Hindi
-summary, and the intake pipeline (validation errors, determinism,
-identity privacy, pack upsell logic, runbook/SLA presence).
+summary, the intake pipeline (validation errors, determinism,
+identity privacy, pack upsell logic, runbook/SLA presence), and
+benchmark shape/honest scope plus export determinism with every
+aggregate table summing to 10,000.
 
 ## What this audit does NOT prove
 

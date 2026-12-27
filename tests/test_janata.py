@@ -6,10 +6,12 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from janata650.benchmark import run_benchmark
 from janata650.compare import compare_offers
 from janata650.dashboard import DEMO_OFFER, build_dashboard
 from janata650.earning import (catalogue, customer_hash, quote,
                                record_order, revenue_summary)
+from janata650.export import COUNT_TABLES, build_export, export_csv
 from janata650.intake import (build_intake_report, next_step,
                               render_intake_markdown,
                               validate_intake)
@@ -622,6 +624,142 @@ class IntakeTests(unittest.TestCase):
         dashboard = build_dashboard()
         self.assertIn("RUNBOOK.md", dashboard)
         self.assertIn("janata650 intake", dashboard)
+
+
+class BenchmarkTests(unittest.TestCase):
+    """v1.5.0: real measured timings, honest scope."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bench = run_benchmark(650, repeat=1)
+
+    def test_benchmark_shape(self):
+        b = self.bench
+        self.assertEqual(b["format"],
+                         "captain650-janata-benchmark/1")
+        self.assertEqual(b["personas"], 10000)
+        for block in ("roster_generation", "simulation_10k",
+                      "compare_ab", "ledger_verify"):
+            timing = b[block]
+            self.assertEqual(timing["repeat"], 1)
+            self.assertEqual(len(timing["samples_ms"]), 1)
+            self.assertGreater(timing["ms_median"], 0)
+            self.assertLessEqual(timing["ms_min"],
+                                 timing["ms_median"])
+            self.assertLessEqual(timing["ms_median"],
+                                 timing["ms_max"])
+        sim = b["simulation_10k"]
+        self.assertEqual(sim["personas_scored"], 10000)
+        self.assertEqual(sim["wtp_price_points"], 8)
+        self.assertEqual(sim["total_persona_scorings"], 90000)
+        self.assertGreater(
+            sim["scorings_per_second_at_median"], 0)
+        self.assertTrue(b["ledger_verify"]["ok"])
+        self.assertGreater(b["total_ms_median"], 0)
+
+    def test_benchmark_hashes_match_published(self):
+        # Timings vary; hashes must not.
+        b = self.bench
+        self.assertEqual(
+            b["roster_generation"]["roster_hash"],
+            "ce28371b8ae216580b55314e9b1f989071f300b3473e12a082bf"
+            "da308fa6dde2")
+        self.assertEqual(b["simulation_10k"]["buy_pct"], 24.93)
+        self.assertEqual(
+            b["simulation_10k"]["result_hash"],
+            "e3843f058e6633d2f00a010042b1832837b8d191afb6ab7ab4cab"
+            "303d3433334")
+        self.assertEqual(
+            b["compare_ab"]["compare_hash"],
+            "2c1c86de67cbed2a8fd168f527536321584066ad292f17b27ce"
+            "2529a1ca79722")
+        self.assertEqual(b["compare_ab"]["winner"], "b")
+
+    def test_benchmark_honest_scope_and_validation(self):
+        scope = self.bench["honest_scope"]
+        self.assertIn("not model inference", scope)
+        self.assertIn("never hashed", scope)
+        with self.assertRaises(ValueError):
+            run_benchmark(650, repeat=0)
+
+
+class ExportTests(unittest.TestCase):
+    """v1.5.0: aggregate-only deterministic data exports."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.export = build_export(cls.roster, 650)
+
+    def test_aggregates_sum_to_10000(self):
+        tables = self.export["tables"]
+        for name in COUNT_TABLES:
+            self.assertEqual(
+                sum(r["personas"] for r in tables[name]), 10000,
+                name)
+            self.assertAlmostEqual(
+                sum(r["share_pct"] for r in tables[name]), 100.0,
+                delta=0.1, msg=name)
+        self.assertEqual(len(tables["by_language"]), 10)
+        self.assertEqual(len(tables["by_segment"]), 70)
+        self.assertEqual(len(tables["by_mohalla"]), 100)
+        # 3 trust drivers per persona, stated in the output.
+        self.assertEqual(
+            sum(r["personas"]
+                for r in tables["by_trust_driver"]), 30000)
+        self.assertEqual(
+            self.export["table_notes"]
+            ["by_trust_driver_sums_to"], 30000)
+        for row in tables["category_affinity_mean"]:
+            self.assertEqual(row["personas"], 10000)
+            self.assertGreaterEqual(row["mean_affinity"], 0)
+            self.assertLessEqual(row["mean_affinity"], 1)
+
+    def test_export_deterministic_and_aggregate_only(self):
+        again = build_export(self.roster, 650)
+        self.assertEqual(again["export_hash"],
+                         self.export["export_hash"])
+        self.assertEqual(
+            self.export["export_hash"],
+            "3f532a82a264215a83ff0fae619847ff427bc476fc5b8ac2b2ef"
+            "da3a4598715b")
+        self.assertEqual(self.export["roster_hash"],
+                         roster_hash(self.roster))
+        blob = json.dumps(self.export)
+        # No individual persona rows or ids, ever.
+        self.assertNotIn("janata-000", blob)
+        self.assertNotIn("category_affinities", blob)
+        self.assertIn("Aggregates", self.export["honest_scope"])
+
+    def test_export_csv_shape_and_determinism(self):
+        text = export_csv(self.export)
+        self.assertEqual(text, export_csv(self.export))
+        lines = text.strip().split("\n")
+        self.assertEqual(
+            lines[0],
+            "table,key,personas,share_pct,mean_affinity")
+        expected_rows = sum(len(rows) for rows in
+                            self.export["tables"].values())
+        self.assertEqual(len(lines) - 1, expected_rows)
+        self.assertIn("by_language,hindi,", text)
+        self.assertNotIn("janata-000", text)
+
+    def test_api_doc_and_dashboard_sections(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        with open(os.path.join(root, "docs", "API.md"),
+                  encoding="utf-8") as fh:
+            api = fh.read()
+        for phrase in ("benchmark", "export", "HASH_EXCLUDED",
+                       "result_hash", "compare_hash",
+                       "export_hash", "Versioning promise",
+                       "Additive only", "2.0.0",
+                       "never hashed"):
+            self.assertIn(phrase, api)
+        dashboard = build_dashboard()
+        self.assertIn("API.md", dashboard)
+        self.assertIn("janata650 benchmark", dashboard)
+        self.assertIn("janata650 export", dashboard)
+        self.assertIn("not model inference", dashboard)
 
 
 if __name__ == "__main__":
