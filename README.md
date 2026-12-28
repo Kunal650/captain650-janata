@@ -86,6 +86,9 @@ python3 -m janata650 explore --offer examples/offer_sample_makhana.json \
     --no-record                           # what-if variant explorer:
                                           # price/channel/claim/target
                                           # variants, ranked two ways
+python3 -m janata650 copy --offer examples/offer_sample_makhana.json \
+    --no-record                           # objection-to-copy angles
+                                          # + honesty guardrails
 python3 -m janata650 intake --file examples/intake_example.json --no-record
                                           # intake -> delivery report
                                           # (fictional example, labelled)
@@ -240,6 +243,24 @@ and adding one you cannot honour is fraud, not marketing. Explore
 never generates an "add every claim" variant. Deterministic
 `explore_hash`; recorded runs append an `explore` ledger entry.
 
+**Objection-to-copy generator (v1.8.0):** the Launch Pack's
+objection-handling copy angles, automated. `copy` runs the
+simulation, takes the top objections, weakest segments, and best
+explore lever, and emits one deterministic angle per objection —
+headline angle, proof/trust element to show, channel-specific
+note, Hinglish variant line, and an explicit honesty guardrail
+stating what must be true before that angle may be used (a COD
+angle only if COD is actually offered, and so on). It refuses to
+generate invented testimonials, fake urgency/scarcity, medical or
+financial outcome promises, and unprovable superlatives: the
+refused list is published in every output as `banned_patterns`
+and machine-checked against every generated copy field. On the
+fictional sample, the top objection is channel mismatch (3,337 of
+7,330 non-buyers) and the trust angle suggests EMI (+4.45 points)
+with its guardrail attached. Deterministic `copy_hash`; recorded
+runs append a `copy` ledger entry. Angles are hypotheses from
+synthetic votes — test them with real buyers.
+
 **Public revenue so far: ₹0 / $0.** That is the truth, and it will be
 updated in the open as real orders arrive.
 
@@ -262,7 +283,8 @@ updated in the open as real orders arrive.
 
 ```
 janata650/   personas.py  simulate.py  compare.py  explore.py
-             ledger.py    earning.py   dashboard.py report.py
+             copy.py      ledger.py    earning.py   dashboard.py
+             report.py
              intake.py    benchmark.py export.py    cli.py
              __main__.py
 data/        ledger.jsonl (public, hash-chained)

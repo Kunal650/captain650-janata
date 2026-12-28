@@ -2,6 +2,7 @@
 import html
 import os
 
+from .copy import generate_copy
 from .earning import catalogue, revenue_summary
 from .explore import explore_offer
 from .ledger import DEFAULT_LEDGER, read_ledger, verify_chain
@@ -68,6 +69,15 @@ def build_dashboard(seed: int = 650,
     explore_base = explore["variants"][0]
     explore_best = explore["best_variant"]
     explore_proxy = explore["best_by_revenue_proxy"]
+    copy = generate_copy(roster, SAMPLE_OFFER, explore=explore)
+    copy_rows = "".join(
+        f"<tr><td>{html.escape(a['objection'])}<br>"
+        f"{a['personas']:,} personas "
+        f"({a['pct_of_non_buyers']}% of non-buyers)</td>"
+        f"<td>{html.escape(a['headline_angle'])}<br>"
+        f"<em>{html.escape(a['hinglish_line'])}</em></td>"
+        f"<td>{html.escape(a['honesty_guardrail'])}</td></tr>"
+        for a in copy["angles"])
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -216,6 +226,36 @@ here (the sample report's trial-pack + COD <em>combination</em>
 reaches the launch threshold; no single lever does). Test a
 combination with <code>compare</code>. Revenue proxy is a relative
 variant index, not a sales forecast.</p>
+</div>
+
+<div class="card"><h2>Objection-to-copy generator (v1.8.0)</h2>
+<p>The Launch Pack sells objection-handling copy angles; the
+<code>copy</code> command now generates them mechanically. It runs
+the simulation, takes the top objections, weakest segments, and
+best explore lever, and emits one deterministic angle per
+objection: headline angle, proof/trust element to show,
+channel-specific note, Hinglish variant line, and an explicit
+honesty guardrail — what must be <strong>true</strong> before that
+angle may be used.</p>
+<p><code>python3 -m janata650 copy --offer
+examples/offer_sample_makhana.json</code></p>
+<p>On the <strong>fictional sample product</strong>
+({html.escape(SAMPLE_OFFER['product_name'])},
+₹{SAMPLE_OFFER['price_inr']:,.0f}), the angles are:</p>
+<table><tr><th>Objection</th><th>Headline angle + Hinglish line</th>
+<th>Honesty guardrail</th></tr>{copy_rows}</table>
+<p>What it refuses to generate, listed in every output as
+<code>banned_patterns</code> and machine-checked against every
+generated copy field: invented testimonials or reviews, fake
+urgency or scarcity (countdown timers, "only a few left"), medical
+or financial outcome promises, and unprovable superlatives. A
+suggested trust claim (for example COD or EMI) is only ever
+suggested with its guardrail attached: say it only if you actually
+offer it. Copy hash: <code>{copy['copy_hash']}</code></p>
+<p>Angles are hypotheses from synthetic votes, in
+synthetic-objection order — test them with real buyers before
+scaling spend. The paid Launch Pack adds judgement: which angle to
+lead with for your margins, channel, and segment.</p>
 </div>
 
 <div class="card"><h2>Benchmarks, exports &amp; API (v1.5.0)</h2>

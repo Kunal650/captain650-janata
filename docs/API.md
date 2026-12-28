@@ -1,4 +1,4 @@
-# API — stable CLI surface (v1.6.0)
+# API — stable CLI surface (v1.8.0)
 
 Captain650 Janata has no server and no network API. The API is the
 CLI: `python3 -m janata650 <command>`, Python 3.9+ standard library
@@ -19,6 +19,7 @@ not real customers and not LLMs. A directional pre-test only.
 | `test (--offer FILE \| --name/--category/--price/--channel/--claims/--target) [--seed N] [--ledger PATH] [--no-record]` | Market-test one offer | Ledger entry unless `--no-record` |
 | `compare --offer-a FILE --offer-b FILE [--seed N] [--ledger PATH] [--no-record]` | A/B compare two offers on the same 10,000 personas | Ledger entry unless `--no-record` |
 | `explore --offer FILE [--seed N] [--ledger PATH] [--no-record]` | What-if variant explorer: single-lever price/channel/claim/target variants of one offer, ranked by buy % and revenue proxy | Ledger entry unless `--no-record` |
+| `copy --offer FILE [--seed N] [--ledger PATH] [--no-record]` | Objection-to-copy generator: honest copy angles per top objection, with guardrails and banned patterns | Ledger entry unless `--no-record` |
 | `intake [--file FILE] [--format json\|markdown] [--md-out PATH] [--json-out PATH] [--seed N] [--ledger PATH] [--no-record]` | Validate a free-scan/paid-report intake (file or stdin), emit delivery-ready report | Ledger entry unless `--no-record`; files if `--*-out` given |
 | `verify [--seed N] [--ledger PATH]` | Recompute ledger chain + roster | — |
 | `benchmark [--seed N] [--ledger PATH] [--repeat N]` | Real measured timings (roster, 10k simulation, compare, ledger verify) | — |
@@ -39,7 +40,7 @@ roster check fails; `2` for validation/usage errors (message on
 stderr, `error: ...`). Intake validation lists every problem at
 once and quotes field names only — never identity values.
 
-## Offer input (test / compare / explore)
+## Offer input (test / compare / explore / copy)
 
 ```json
 {
@@ -98,6 +99,24 @@ Keys listed here are stable in 1.x; new keys may be **added**
   unsupported claims, never an add-every-claim variant) and the
   output always carries the claim warning: a claim must be true
   for the real product, adding one you cannot honour is fraud.
+- **copy** — `personas, offer, offer_hash, result_hash, demand,
+  verdict, headline, angles` (one per top objection, in objection
+  order; each: `objection, personas, pct_of_non_buyers,
+  headline_angle, proof_or_trust_element, channel_note,
+  hinglish_line, honesty_guardrail, suggested_claim,
+  claim_already_in_offer`), `weakest_segments` (3, each with a
+  do-not-chase `note`), `best_segment, best_explore_lever`
+  (`variant_id, family, label, buy_pct, buy_delta_pp_vs_base,
+  why`), `banned_patterns` (the refused list: `pattern` regex +
+  `label`), `banned_pattern_check` (`checked_fields,
+  angles_checked, violations, note`), `claim_warning, warnings,
+  honest_scope, copy_hash` (+ `ledger_entry` when recorded).
+  Every generated copy field is machine-checked against
+  `banned_patterns` (invented testimonials, fake urgency/scarcity,
+  medical/financial outcome promises, unprovable superlatives are
+  refused); each angle's `honesty_guardrail` states what must be
+  true before the angle may be used, and suggested claims are
+  supported seller claims only.
 - **roster** — `total_personas, mohallas, personas_per_mohalla,
   department_heads, boss, roster_hash, by_archetype, by_city_tier,
   by_income_band, by_language, by_channel`.
@@ -164,6 +183,11 @@ canonical`, `sha256_text`).
   `explore_hash` itself (and before any `ledger_entry` is attached
   by the CLI). Same seed + same base offer ⇒ identical variants,
   rankings, and hash.
+- `copy_hash` — canonical JSON of the copy result excluding
+  `copy_hash` itself (and before any `ledger_entry` is attached
+  by the CLI). Same seed + same offer ⇒ identical angles and
+  hash. Fictional sample (seed 650):
+  `0b7bce34ece810496b50a27d8cc203155355539af9807a7bcdd16e74949415c6`.
 - `report_hash` (intake / sample report) — canonical JSON of the
   report body before the hash is inserted (and before any
   `ledger_entry` is attached by the CLI).

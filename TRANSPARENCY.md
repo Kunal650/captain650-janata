@@ -84,6 +84,18 @@ rules, and the code enforces as many of them as code can.
   product — adding one you cannot honour is fraud, not marketing.
   Recorded runs append an `explore` ledger entry (hashes + best
   variant, no private data).
+- **Objection-to-copy generator** (v1.8.0): `python3 -m janata650
+  copy --offer offer.json` turns the top simulation objections
+  into deterministic copy angles (headline, proof/trust element,
+  channel note, Hinglish line), each with an honesty guardrail
+  stating what must be true before the angle may be used. It
+  refuses to generate invented testimonials, fake urgency or
+  scarcity, medical/financial outcome promises, and unprovable
+  superlatives — the refused `banned_patterns` list is published
+  in every output and machine-checked against every generated
+  copy field. Suggested trust claims are supported claims only,
+  always with the claim warning. Recorded runs append a `copy`
+  ledger entry (hashes + headline numbers, no private data).
 - **Launch status** (v1.7.0): [docs/LAUNCH_STATUS.md](docs/LAUNCH_STATUS.md)
   states plainly what is live (public repo, GitHub Pages dashboard
   at <https://kunal650.github.io/captain650-janata/>, CI running on

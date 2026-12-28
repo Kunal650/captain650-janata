@@ -8,6 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from janata650.benchmark import run_benchmark
 from janata650.compare import compare_offers
+from janata650.copy import (BANNED_PATTERNS, CHECKED_FIELDS,
+                            find_banned_patterns, generate_copy)
 from janata650.dashboard import DEMO_OFFER, build_dashboard
 from janata650.earning import (catalogue, customer_hash, quote,
                                record_order, revenue_summary)
@@ -969,7 +971,7 @@ class LaunchStatusTests(unittest.TestCase):
 
     def test_version_and_ci_workflow_consistency(self):
         import janata650
-        self.assertEqual(janata650.__version__, "1.7.0")
+        self.assertEqual(janata650.__version__, "1.8.0")
         # CI exists on GitHub (commit 3166ffb, added via the web
         # UI). A local tree may lack the file because the app cannot
         # push workflow files; a GitHub checkout (where CI runs)
@@ -983,6 +985,129 @@ class LaunchStatusTests(unittest.TestCase):
                 ci = fh.read()
             self.assertIn("unittest discover", ci)
             self.assertIn("janata650 verify", ci)
+
+
+class CopyTests(unittest.TestCase):
+    """v1.8.0 objection-to-copy generator."""
+    @classmethod
+    def setUpClass(cls):
+        cls.roster = generate_roster(650)
+        cls.result = generate_copy(cls.roster, SAMPLE_OFFER)
+        cls.sim = run_simulation(cls.roster, SAMPLE_OFFER)
+
+    def test_deterministic_and_hash(self):
+        again = generate_copy(self.roster, SAMPLE_OFFER)
+        self.assertEqual(again["copy_hash"],
+                         self.result["copy_hash"])
+        self.assertEqual(
+            self.result["copy_hash"],
+            "0b7bce34ece810496b50a27d8cc203155355539af9807a7bcdd16"
+            "e74949415c6")
+        recomputed = sha256_text(canonical(
+            {k: v for k, v in self.result.items()
+             if k != "copy_hash"}))
+        self.assertEqual(recomputed, self.result["copy_hash"])
+        # Reused simulation/explore inputs give the identical hash.
+        reused = generate_copy(
+            self.roster, SAMPLE_OFFER, simulation=self.sim,
+            explore=explore_offer(self.roster, SAMPLE_OFFER))
+        self.assertEqual(reused["copy_hash"],
+                         self.result["copy_hash"])
+        with self.assertRaises(ValueError):
+            generate_copy(self.roster, SAMPLE_OFFER,
+                          simulation=run_simulation(
+                              self.roster, DEMO_OFFER))
+
+    def test_angles_cover_top_objections(self):
+        self.assertEqual(
+            [(a["objection"], a["personas"])
+             for a in self.result["angles"]],
+            [(o["objection"], o["personas"])
+             for o in self.sim["top_objections"]])
+        self.assertEqual(self.result["demand"], self.sim["demand"])
+        self.assertEqual(self.result["result_hash"],
+                         self.sim["result_hash"])
+        self.assertEqual(
+            self.result["best_explore_lever"]["variant_id"],
+            "claim_add_emi")
+        self.assertEqual(len(self.result["weakest_segments"]), 3)
+        weakest_buy = [s["buy_pct"]
+                       for s in self.result["weakest_segments"]]
+        self.assertEqual(weakest_buy, sorted(weakest_buy))
+        for s in self.result["weakest_segments"]:
+            self.assertIn("do not write copy", s["note"])
+
+    def test_guardrail_and_fields_per_angle(self):
+        for angle in self.result["angles"]:
+            for field in CHECKED_FIELDS + ("honesty_guardrail",):
+                self.assertTrue(angle[field].strip(), field)
+            # Guardrail states what must be true / only-if.
+            self.assertTrue(
+                "Only" in angle["honesty_guardrail"]
+                or "must" in angle["honesty_guardrail"],
+                angle["objection"])
+            claim = angle["suggested_claim"]
+            if claim is not None:
+                # Only supported seller claims are ever suggested.
+                self.assertIn(claim, TRUST_DRIVERS)
+                self.assertNotEqual(claim, "friend_recommendation")
+                self.assertNotIn(claim, SAMPLE_OFFER["claims"])
+                self.assertFalse(angle["claim_already_in_offer"])
+        trust = [a for a in self.result["angles"]
+                 if a["objection"] == "missing_trust_signal"][0]
+        self.assertEqual(trust["suggested_claim"], "emi")
+        self.assertIn("actually available",
+                      trust["honesty_guardrail"])
+
+    def test_banned_patterns_absent_from_copy(self):
+        self.assertEqual(self.result["banned_patterns"],
+                         BANNED_PATTERNS)
+        labels = {b["label"] for b in BANNED_PATTERNS}
+        for expected in ("fake urgency", "fake scarcity",
+                         "outcome guarantee",
+                         "invented social proof",
+                         "unprovable superlative"):
+            self.assertIn(expected, labels)
+        self.assertEqual(
+            self.result["banned_pattern_check"]["violations"], [])
+        for angle in self.result["angles"]:
+            for field in CHECKED_FIELDS:
+                self.assertEqual(
+                    find_banned_patterns(angle[field]), [],
+                    (angle["objection"], field))
+        # The checker itself catches refused copy.
+        self.assertIn("fake urgency",
+                      find_banned_patterns("Hurry, limited time!"))
+        self.assertIn("medical cure claim",
+                      find_banned_patterns("This cures everything"))
+        blob = json.dumps(self.result["warnings"])
+        self.assertIn("No invented testimonials", blob)
+        self.assertIn("fraud, not marketing", blob)
+
+    def test_old_hashes_unchanged(self):
+        demo = run_simulation(self.roster, DEMO_OFFER)
+        self.assertEqual(
+            demo["result_hash"],
+            "e3843f058e6633d2f00a010042b1832837b8d191afb6ab7ab4"
+            "cab303d3433334")
+        self.assertEqual(
+            roster_hash(self.roster),
+            "ce28371b8ae216580b55314e9b1f989071f300b3473e12a082b"
+            "fda308fa6dde2")
+        self.assertEqual(
+            explore_offer(self.roster, SAMPLE_OFFER)["explore_hash"],
+            "c67eab8ebd1b82a647a27a43427a9e940ed3e6bc44fa280e4312"
+            "97e3f223fe27")
+
+    def test_dashboard_copy_section(self):
+        dashboard = build_dashboard()
+        self.assertIn("Objection-to-copy generator (v1.8.0)",
+                      dashboard)
+        self.assertIn("janata650 copy", dashboard)
+        self.assertIn(self.result["copy_hash"], dashboard)
+        self.assertIn("banned_patterns", dashboard)
+        self.assertIn("channel_mismatch", dashboard)
+        self.assertNotIn("https://", dashboard)
 
 
 if __name__ == "__main__":

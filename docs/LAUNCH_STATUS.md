@@ -4,7 +4,7 @@ Public status page for Captain650 Janata, updated with each release.
 Every claim below says how to verify it. If a claim here and reality
 ever disagree, reality wins and this page gets corrected in the open.
 
-Last updated: v1.7.0 (truth update + launch-week readiness).
+Last updated: v1.8.0 (objection-to-copy generator).
 
 ## Live now
 
@@ -43,7 +43,7 @@ Last updated: v1.7.0 (truth update + launch-week readiness).
   manual and off-platform; there is no checkout on any page here.
 - **Transparency ledger:** hash-chained, in `data/ledger.jsonl`.
   Verify: `python3 -m janata650 verify` must print `"ok": true`
-  (20 entries at v1.7.0), and
+  (22 entries at v1.8.0), and
   `python3 -m janata650 demo` must reproduce the recorded result
   hash. Full walkthrough: [AUDIT.md](AUDIT.md).
 

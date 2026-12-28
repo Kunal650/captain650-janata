@@ -148,6 +148,36 @@ combination with <code>compare</code>. Revenue proxy is a relative
 variant index, not a sales forecast.</p>
 </div>
 
+<div class="card"><h2>Objection-to-copy generator (v1.8.0)</h2>
+<p>The Launch Pack sells objection-handling copy angles; the
+<code>copy</code> command now generates them mechanically. It runs
+the simulation, takes the top objections, weakest segments, and
+best explore lever, and emits one deterministic angle per
+objection: headline angle, proof/trust element to show,
+channel-specific note, Hinglish variant line, and an explicit
+honesty guardrail — what must be <strong>true</strong> before that
+angle may be used.</p>
+<p><code>python3 -m janata650 copy --offer
+examples/offer_sample_makhana.json</code></p>
+<p>On the <strong>fictional sample product</strong>
+(Fictional: Peri-Peri Roasted Makhana (pack of 4),
+₹249), the angles are:</p>
+<table><tr><th>Objection</th><th>Headline angle + Hinglish line</th>
+<th>Honesty guardrail</th></tr><tr><td>channel_mismatch<br>3,337 personas (45.53% of non-buyers)</td><td>These personas do not shop where this offer sells (quick_commerce). Copy cannot fix a channel problem: in this simulation, selling via online_marketplace instead lifts buy to 26.72%. If you add that channel, lead its listing with availability and delivery terms; if you cannot, say exactly where and how to buy, with delivery time and total price.<br><em>Kahan milega, kitne din mein milega, kul kitna padega — teeno saaf likho. Graahak dhoondhne nahi aayega.</em></td><td>Only name channels, delivery times, and pincodes you actually serve. Advertising availability you cannot fulfil converts a channel problem into a trust problem.</td></tr><tr><td>missing_trust_signal<br>2,270 personas (30.97% of non-buyers)</td><td>Answer the trust question before the price question. Of the supported trust signals not already in this offer, adding &#x27;emi&#x27; is the strongest single lever in this simulation (31.15% buy, +4.45 points vs base). Put that signal next to the price, not in a footer.<br><em>Bharosa pehle, daam baad mein. Jo suvidha sach mein dete ho — COD, return, trial pack — wohi price ke paas bade aksharon mein likho.</em></td><td>Only advertise EMI if it is actually available at this price and channel, with interest and processing fees disclosed, not buried.</td></tr><tr><td>low_category_interest<br>1,723 personas (23.51% of non-buyers)</td><td>Say who this food &amp; beverage product is for and the one job it does, in the first line. The strongest segment here is homemaker metro (62.04% buy) — write for them, and say plainly who should skip it. Category indifference is not fixed by louder claims; it is fixed by a sharper use-case.<br><em>Yeh kis ke liye hai aur kis kaam aata hai — pehli line mein saaf bolo. Sab ke liye hai bolne se koi nahi rukta.</em></td><td>The use-case shown must be a real, typical use of this product. Do not borrow a use-case (or imagery) from a different product, and do not imply an outcome the product does not deliver.</td></tr></table>
+<p>What it refuses to generate, listed in every output as
+<code>banned_patterns</code> and machine-checked against every
+generated copy field: invented testimonials or reviews, fake
+urgency or scarcity (countdown timers, "only a few left"), medical
+or financial outcome promises, and unprovable superlatives. A
+suggested trust claim (for example COD or EMI) is only ever
+suggested with its guardrail attached: say it only if you actually
+offer it. Copy hash: <code>0b7bce34ece810496b50a27d8cc203155355539af9807a7bcdd16e74949415c6</code></p>
+<p>Angles are hypotheses from synthetic votes, in
+synthetic-objection order — test them with real buyers before
+scaling spend. The paid Launch Pack adds judgement: which angle to
+lead with for your margins, channel, and segment.</p>
+</div>
+
 <div class="card"><h2>Benchmarks, exports &amp; API (v1.5.0)</h2>
 <p>Measure us yourself:
 <code>python3 -m janata650 benchmark</code> reports real measured
@@ -240,8 +270,8 @@ live-vs-not-yet status with a verification step for every claim:
 </div>
 
 <div class="card"><h2>Transparency ledger</h2>
-<p>Entries: 20 · Chain valid: True ·
-Head hash: <code>bde68528d939f32a1ece801197f80d9e4597b28be3be7c1650aa9ae69f6fc1a3</code></p>
+<p>Entries: 22 · Chain valid: True ·
+Head hash: <code>032c72acb76d45c178da18176080c3113bb1d5731ba863874adbca547e6d4b28</code></p>
 <p>Verify it yourself: <code>python3 -m janata650 verify</code></p>
 </div>
 </body></html>

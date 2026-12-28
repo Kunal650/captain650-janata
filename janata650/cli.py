@@ -7,6 +7,7 @@ import sys
 from . import DEFAULT_SEED, __version__
 from .benchmark import run_benchmark
 from .compare import compare_offers
+from .copy import generate_copy
 from .dashboard import DEMO_OFFER, write_dashboard
 from .earning import catalogue, quote, record_order, revenue_summary
 from .explore import explore_offer
@@ -87,6 +88,18 @@ def main(argv=None) -> int:
              "buy %% and revenue proxy (the Launch Pack engine)")
     p.add_argument("--offer", required=True,
                    help="path to base offer JSON file")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--ledger", default=DEFAULT_LEDGER)
+    p.add_argument("--no-record", action="store_true",
+                   help="do not append this run to the public ledger")
+
+    p = sub.add_parser(
+        "copy",
+        help="objection-to-copy generator: honest copy angles per "
+             "top objection, with guardrails and banned patterns "
+             "(the Launch Pack deliverable)")
+    p.add_argument("--offer", required=True,
+                   help="path to offer JSON file")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument("--ledger", default=DEFAULT_LEDGER)
     p.add_argument("--no-record", action="store_true",
@@ -231,6 +244,29 @@ def main(argv=None) -> int:
                     "best_variant_id":
                         result["best_variant"]["variant_id"],
                     "best_buy_pct": result["best_variant"]["buy_pct"],
+                })
+                result["ledger_entry"] = {"seq": entry["seq"],
+                                          "hash": entry["hash"]}
+            _print(result)
+        elif args.command == "copy":
+            with open(args.offer, encoding="utf-8") as fh:
+                copy_offer = json.load(fh)
+            roster = generate_roster(args.seed)
+            result = generate_copy(roster, copy_offer)
+            if not args.no_record:
+                entry = append_entry(args.ledger, "copy", {
+                    "seed": args.seed,
+                    "roster_hash": roster_hash(roster),
+                    "offer_hash": result["offer_hash"],
+                    "result_hash": result["result_hash"],
+                    "copy_hash": result["copy_hash"],
+                    "buy_pct": result["demand"]["buy_pct"],
+                    "verdict": result["verdict"]["code"],
+                    "angle_count": len(result["angles"]),
+                    "top_objection": (result["angles"][0]
+                                      ["objection"]
+                                      if result["angles"]
+                                      else None),
                 })
                 result["ledger_entry"] = {"seq": entry["seq"],
                                           "hash": entry["hash"]}

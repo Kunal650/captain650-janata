@@ -3,6 +3,46 @@
 All notable changes are recorded here, in public. Scoring, threshold,
 or pricing changes will always appear here and in the ledger.
 
+## v1.8.0 — objection-to-copy generator
+
+- Copy command (`janata650/copy.py`,
+  `python3 -m janata650 copy --offer offer.json [--no-record]`):
+  automates the Launch Pack's "objection-handling copy angles"
+  deliverable. Runs the published simulation, takes the top
+  objections, weakest segments, and best explore lever, and emits
+  one deterministic angle per objection — headline angle,
+  proof/trust element to show, channel-specific note, Hinglish
+  variant line, and an explicit honesty guardrail stating what
+  must be true before the angle may be used (COD only if COD is
+  actually offered, discount only against a genuine MRP, and so
+  on). Category cautions (beauty, fitness, fintech, education,
+  kids) attach to every angle for those offers. Deterministic
+  `copy_hash`; recorded runs append a `copy` ledger entry (hashes
+  + headline numbers only).
+- Refusals, enforced by design: no invented testimonials, reviews,
+  ratings, or sales figures; no fake urgency/scarcity; no medical
+  or financial outcome promises; no unprovable superlatives. The
+  refused list is published in every output as `banned_patterns`
+  and machine-checked against every generated copy field
+  (`banned_pattern_check`, violations reported, never silently
+  shipped). Suggested trust claims are supported seller claims
+  only (never `friend_recommendation`), always with the claim
+  warning: a claim you cannot honour is fraud, not marketing.
+- Fictional sample headline (seed 650, recorded in the ledger):
+  top objection channel mismatch (3,337 of 7,330 non-buyers),
+  trust angle suggests EMI (+4.45 points to 31.15% buy) with its
+  guardrail, copy hash `0b7bce34…49415c6`. Dashboard gains a
+  v1.8.0 copy section with the fictional sample angles; README,
+  TRANSPARENCY, AUDIT (step 3h), and API updated.
+- Ledger: fictional sample `copy` entry + v1.8.0 release entry
+  (22 entries total). Revenue still exactly ₹0 / $0.
+- Tests: 76/76 (copy determinism + pinned copy hash, angles cover
+  top objections, guardrail per angle, banned patterns absent from
+  generated copy and checker catches refused copy, old hashes
+  pinned, dashboard copy section).
+- No scoring, threshold, persona, roster, or pricing changes;
+  all existing hashes unchanged.
+
 ## v1.7.0 — truth update + launch-week readiness
 
 - Every Pages/CI/launch statement now matches reality: dashboard

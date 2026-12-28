@@ -32,7 +32,8 @@ recomputed a public claim and it matched.
 python3 -m janata650 verify
 ```
 
-Expect `"ok": true`, 20 entries at v1.7.0 (18 at v1.6.0, 16 at
+Expect `"ok": true`, 22 entries at v1.8.0 (20 at v1.7.0,
+18 at v1.6.0, 16 at
 v1.5.0, 15 at
 v1.4.0, 13 at
 v1.3.0, 11 at v1.2.0, 9 at v1.1.0, 7 at v1.0.0), roster hash
@@ -151,6 +152,25 @@ and the claim warning stating that a claim you cannot honour is
 fraud, not marketing. The recorded explore example in the ledger
 (seq 16) carries this same explore hash.
 
+## 3h. Copy angles carry their guardrails (v1.8.0)
+
+```bash
+python3 -m janata650 copy \
+  --offer examples/offer_sample_makhana.json --no-record
+```
+
+Fictional sample again. Expect top objection `channel_mismatch`
+(3,337 personas), one angle per top objection, the trust angle
+suggesting `emi` with the guardrail that EMI must actually be
+available at that price and channel, `banned_pattern_check`
+violations empty, and copy hash
+`0b7bce34ece810496b50a27d8cc203155355539af9807a7bcdd16e74949415c6`
+— recorded in the ledger. Check what is **refused**: the
+`banned_patterns` list (fake urgency/scarcity, invented social
+proof, outcome guarantees, unprovable superlatives) is published
+in the output and machine-checked against every generated copy
+field. No testimonials are generated, ever.
+
 ## 4. Revenue really starts at zero
 
 ```bash
@@ -181,7 +201,9 @@ identity privacy, pack upsell logic, runbook/SLA presence), and
 benchmark shape/honest scope, export determinism with every
 aggregate table summing to 10,000, and the variant explorer
 (generation families, supported-claim rules, both rankings,
-pinned explore hash, claim warning).
+pinned explore hash, claim warning), and the objection-to-copy
+generator (determinism, pinned copy hash, guardrail per angle,
+banned patterns absent from generated copy).
 
 ## 6. Launch claims match reality (v1.7.0)
 
